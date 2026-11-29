@@ -378,6 +378,7 @@ const customerEmail =
      * Crea la prenotazione soltanto
      * dopo COMPLETED.
      */
+    console.log("SONO IN CAPTURE ORDER ✅");
     const reservation =
   await createReservationService({
     customer_id: customerId,
@@ -388,7 +389,11 @@ const customerEmail =
     payment_status:
       "completed",
   });
-    try {
+  console.log(
+  "PRENOTAZIONE CREATA:",
+  reservation
+);  
+  try {
   await sendMail({
   to: customerEmail,
     subject: "Prenotazione confermata",

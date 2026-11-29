@@ -116,8 +116,43 @@ FROM services s
         slot_id,
       ]
     );
-
-    await db.query("COMMIT");
+const providerUser = await db.query(
+  `
+  SELECT user_id
+  FROM providers
+  WHERE id = $1
+  `,
+  [listing.rows[0].provider_id]
+);
+  console.log(
+  "NOTIFICA PROVIDER:",
+  providerUser.rows[0]
+); 
+await db.query(
+  `
+  INSERT INTO notifications (
+    user_id,
+    title,
+    message,
+    is_read
+  )
+  VALUES (
+    $1,
+    $2,
+    $3,
+    false
+  )
+  `,
+  [
+    providerUser.rows[0].user_id,
+    "Nuova prenotazione",
+    "Hai ricevuto una nuova prenotazione.",
+  ]
+); 
+console.log(
+  "NOTIFICA CREATA ✅"
+);
+await db.query("COMMIT");
 
     return result.rows[0];
   } catch (error) {
