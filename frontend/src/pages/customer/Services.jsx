@@ -23,21 +23,38 @@ const [minRating, setMinRating] = useState("");
       })
       .catch(console.error);
   }, []);
+async function loadSlots(serviceId) {
+  try {
+    const response =
+      await getServiceSlots(serviceId);
 
-  async function loadSlots(serviceId) {
-    try {
-      const response =
-        await getServiceSlots(serviceId);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-      setSlots((prev) => ({
-        ...prev,
-        [serviceId]: response.data,
-      }));
-    } catch (error) {
-      console.error(error);
-    }
+    const futureSlots =
+      response.data.filter((slot) => {
+        const slotDate = new Date(
+          slot.slot_date
+        );
+
+        slotDate.setHours(
+          0,
+          0,
+          0,
+          0
+        );
+
+        return slotDate >= today;
+      });
+
+    setSlots((prev) => ({
+      ...prev,
+      [serviceId]: futureSlots,
+    }));
+  } catch (error) {
+    console.error(error);
   }
-
+}
   async function bookSlot(
   serviceId,
   slotId
