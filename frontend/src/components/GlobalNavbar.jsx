@@ -70,6 +70,31 @@ useEffect(() => {
         await markNotificationAsRead(
           id
         );
+const handleReadAll =
+  async () => {
+    try {
+      await fetch(
+        `${API_BASE_URL}/provider/notifications/read-all`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
+
+      setNotifications((prev) =>
+        prev.map((n) => ({
+          ...n,
+          is_read: true,
+        }))
+      );
+
+      setUnreadCount(0);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
         setNotifications((prev) =>
           prev.filter(
@@ -171,9 +196,18 @@ useEffect(() => {
                 overflow-y-auto
               "
             >
-              <div className="p-3 border-b dark:border-slate-700 font-bold">
-                🔔 Notifiche
-              </div>
+              <div className="p-3 border-b dark:border-slate-700 flex justify-between items-center">
+  <span className="font-bold">
+    🔔 Notifiche
+  </span>
+
+  <button
+    onClick={handleReadAll}
+    className="text-blue-600 text-sm hover:underline"
+  >
+    ✓ Segna tutte come lette
+  </button>
+</div>
 
               {notifications.length === 0 ? (
                 <div className="p-4 text-gray-500">

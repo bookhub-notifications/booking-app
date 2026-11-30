@@ -202,5 +202,30 @@ router.patch(
     }
   }
 );
+router.patch(
+  "/notifications/read-all",
+  auth,
+  async (req, res) => {
+    try {
+      await pool.query(
+        `
+        UPDATE notifications
+        SET is_read = true
+        WHERE user_id = $1
+        `,
+        [req.user.id]
+      );
 
+      res.json({
+        success: true,
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        error: "Internal server error",
+      });
+    }
+  }
+);
 export default router;
