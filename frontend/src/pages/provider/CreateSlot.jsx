@@ -96,7 +96,20 @@ title: slot.service_title.slice(0, 8),
       );
       return;
     }
+const today = new Date();
+today.setHours(0, 0, 0, 0);
 
+const selectedDate = new Date(
+  slotInfo.start
+);
+selectedDate.setHours(0, 0, 0, 0);
+
+if (selectedDate < today) {
+  alert(
+    "Non puoi creare slot in una data passata"
+  );
+  return;
+}
     try {
       const slotDate =
         moment(
