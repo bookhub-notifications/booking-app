@@ -279,6 +279,24 @@ function eventStyleGetter(event) {
                 newDate
               )
             }
+            dayPropGetter={(date) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const cellDate = new Date(date);
+  cellDate.setHours(0, 0, 0, 0);
+
+  if (cellDate < today) {
+    return {
+      style: {
+        backgroundColor: "#f3f4f6",
+        color: "#9ca3af",
+      },
+    };
+  }
+
+  return {};
+}}
             onSelectSlot={
               handleSelectSlot
             }
