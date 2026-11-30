@@ -65,11 +65,23 @@ useEffect(() => {
   };
 
   const handleNotificationClick =
-    async (id) => {
-      try {
-        await markNotificationAsRead(
-          id
-        );
+  async (id) => {
+    try {
+      await markNotificationAsRead(
+        id
+      );
+
+      setNotifications((prev) =>
+        prev.filter(
+          (notification) =>
+            notification.id !== id
+        )
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
 const handleReadAll =
   async () => {
     try {
@@ -90,28 +102,16 @@ const handleReadAll =
         }))
       );
 
-      setUnreadCount(0);
     } catch (error) {
       console.error(error);
     }
   };
 
-        setNotifications((prev) =>
-          prev.filter(
-            (notification) =>
-              notification.id !== id
-          )
-        );
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-  const unreadCount =
-    notifications.filter(
-      (notification) =>
-        !notification.is_read
-    ).length;
+const unreadCount =
+  notifications.filter(
+    (notification) =>
+      !notification.is_read
+  ).length;
 
   return (
     <div
