@@ -18,11 +18,10 @@ export default function GlobalNavbar() {
   const [showNotifications, setShowNotifications] =
     useState(false);
 const socketRef = useRef(null);
-  useEffect(() => {
-    if (role !== "provider") return;
+ useEffect(() => {
+  loadNotifications();
+}, []);
 
-    loadNotifications();
-  }, []);
 useEffect(() => {
   const userId =
     localStorage.getItem("userId");
