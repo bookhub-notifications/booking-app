@@ -189,8 +189,9 @@ return (
 <p className="text-yellow-600 font-semibold mt-3">
   ⭐ {s.average_rating} ({s.total_reviews} recensioni)
 </p>
+
 {Number(s.average_rating) >= 4.5 &&
- Number(s.total_reviews) >= 5 && (
+ Number(s.total_reviews) >= 1 && (
   <div className="mt-2 inline-block bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-bold">
     🏅 Top Provider
   </div>
