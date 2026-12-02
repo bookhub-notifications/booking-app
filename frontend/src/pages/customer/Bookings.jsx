@@ -173,78 +173,83 @@ async function handleCancel(id) {
 
       <div className="mt-5 border-t pt-4">
         {reviews[booking.id] ? (
-          <div>
-            <p className="text-green-600 font-semibold mb-2">
-              ✅ Recensione già inviata
-            </p>
+  <div>
+    <p className="text-green-600 font-semibold mb-2">
+      ✅ Recensione già inviata
+    </p>
 
-            <p>
-              {"⭐".repeat(
-                reviews[booking.id].rating
-              )}
-            </p>
+    <p>
+      {"⭐".repeat(
+        reviews[booking.id].rating
+      )}
+    </p>
 
-            <p className="mt-2">
-              {reviews[booking.id].comment}
-            </p>
-          </div>
-        ) : (
-          <>
-            <h4 className="font-semibold mb-3">
-              ⭐ Lascia una recensione
-            </h4>
+    <p className="mt-2">
+      {reviews[booking.id].comment}
+    </p>
+  </div>
+) : booking.status === "completed" ? (
+  <>
+    <h4 className="font-semibold mb-3">
+      ⭐ Lascia una recensione
+    </h4>
 
-            <select
-              className="border p-2 rounded w-full mb-3"
-              value={rating}
-              onChange={(e) =>
-                setRating(
-                  Number(e.target.value)
-                )
-              }
-            >
-              <option value={5}>
-                ⭐⭐⭐⭐⭐ (5)
-              </option>
+    <select
+      className="border p-2 rounded w-full mb-3"
+      value={rating}
+      onChange={(e) =>
+        setRating(
+          Number(e.target.value)
+        )
+      }
+    >
+      <option value={5}>
+        ⭐⭐⭐⭐⭐ (5)
+      </option>
 
-              <option value={4}>
-                ⭐⭐⭐⭐ (4)
-              </option>
+      <option value={4}>
+        ⭐⭐⭐⭐ (4)
+      </option>
 
-              <option value={3}>
-                ⭐⭐⭐ (3)
-              </option>
+      <option value={3}>
+        ⭐⭐⭐ (3)
+      </option>
 
-              <option value={2}>
-                ⭐⭐ (2)
-              </option>
+      <option value={2}>
+        ⭐⭐ (2)
+      </option>
 
-              <option value={1}>
-                ⭐ (1)
-              </option>
-            </select>
+      <option value={1}>
+        ⭐ (1)
+      </option>
+    </select>
 
-            <textarea
-              className="border p-2 rounded w-full mb-3"
-              placeholder="Scrivi una recensione..."
-              value={comment}
-              onChange={(e) =>
-                setComment(
-                  e.target.value
-                )
-              }
-            />
+    <textarea
+      className="border p-2 rounded w-full mb-3"
+      placeholder="Scrivi una recensione..."
+      value={comment}
+      onChange={(e) =>
+        setComment(
+          e.target.value
+        )
+      }
+    />
 
-            <button
-              onClick={() =>
-                handleReview(booking)
-              }
-              className="w-full bg-yellow-500 hover:bg-yellow-600 text-white py-3 rounded-lg font-semibold transition shadow-md"
-            >
-              Invia Recensione
-            </button>
-          </>
-        )}
+    <button
+      onClick={() =>
+        handleReview(booking)
+      }
+      className="w-full bg-yellow-500 hover:bg-yellow-600 text-white py-3 rounded-lg font-semibold transition shadow-md"
+    >
+      Invia Recensione
+    </button>
+  </>
+) : (
+  <div className="text-gray-500 text-sm">
+    🔒 La recensione sarà disponibile
+    dopo il completamento del servizio.
+  </div>
+)}
       </div>
     </div>
   ))}
