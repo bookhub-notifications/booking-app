@@ -5,6 +5,7 @@ import {
   getApprovedServices,
   getCustomerAnalytics,
   getServiceById,
+  getTopProviders,
 } from "../controllers/customer.controller.js";
 
 const router = express.Router();
@@ -19,7 +20,10 @@ router.get(
   "/services",
   getApprovedServices
 );
-
+router.get(
+  "/top-providers",
+  getTopProviders
+);
 router.get(
   "/service/:id",
   getServiceById

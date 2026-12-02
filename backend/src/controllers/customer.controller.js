@@ -99,7 +99,60 @@ export const getApprovedServices = async (
     });
   }
 };
+export const getTopProviders = async (
+  req,
+  res
+) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        p.id,
+        p.name,
+        p.city,
+        p.profile_image,
 
+        COALESCE(
+          ROUND(
+            AVG(r.rating)::numeric,
+            1
+          ),
+          0
+        ) AS average_rating,
+
+        COUNT(r.id)::integer
+          AS total_reviews
+
+      FROM providers p
+
+      LEFT JOIN reviews r
+        ON r.provider_id = p.id
+
+      WHERE p.approved = true
+
+      GROUP BY
+        p.id,
+        p.name,
+        p.city,
+        p.profile_image
+
+      HAVING COUNT(r.id) > 0
+
+      ORDER BY
+        average_rating DESC,
+        total_reviews DESC
+
+      LIMIT 20
+    `);
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      error: "Internal server error",
+    });
+  }
+};
 export const getServiceById = async (
   req,
   res

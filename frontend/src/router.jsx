@@ -26,6 +26,7 @@ import CustomerDashboard from "./pages/customer/CustomerDashboard";
 import Services from "./pages/customer/Services";
 import Bookings from "./pages/customer/Bookings";
 import PaymentSuccess from "./pages/customer/PaymentSuccess";
+import TopProviders from "./pages/customer/TopProviders";
 // AUTH
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -248,7 +249,14 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-
+<Route
+  path="/top-providers"
+  element={
+    <ProtectedRoute role="customer">
+      <TopProviders />
+    </ProtectedRoute>
+  }
+/>
         <Route
           path="/customer/services"
           element={

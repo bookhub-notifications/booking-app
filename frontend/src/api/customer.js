@@ -14,7 +14,11 @@ PUBLIC SERVICES
 export function getAllServices() {
   return API.get("/services");
 }
-
+export function getTopProviders() {
+  return API.get(
+    "/top-providers"
+  );
+}
 export function getServiceById(id) {
   return API.get(
     `/service/${id}`
