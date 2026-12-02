@@ -9,6 +9,7 @@ import {
   approveProviderService,
   getProviderReservationsService,
   getProviderAnalyticsService,
+  completeReservationService,
 } from "../services/provider.service.js";
 
 import { pool } from "../config/db.js";
@@ -240,7 +241,23 @@ export const getProviderReservations =
       });
     }
   };
+export const completeReservation =
+  async (req, res) => {
+    try {
+      const booking =
+        await completeReservationService(
+          req.params.id
+        );
 
+      res.json(booking);
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        error: "Internal server error",
+      });
+    }
+  };
 export const getProviderAnalytics =
   async (req, res) => {
     try {

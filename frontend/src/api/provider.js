@@ -117,7 +117,11 @@ export function updateService(
 export function getProviderBookings() {
   return API.get("/bookings");
 }
-
+export function completeBooking(id) {
+  return API.patch(
+    `/bookings/${id}/complete`
+  );
+}
 export function getProviderAnalytics() {
   return API.get("/analytics");
 }

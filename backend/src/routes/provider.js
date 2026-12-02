@@ -9,6 +9,7 @@ import {
   uploadProfileImage,
   approveProvider,
   getProviderReservations,
+  completeReservation,
   getProviderAnalytics,
   getPublicProvider,
 } from "../controllers/provider.controller.js";
@@ -134,7 +135,11 @@ router.get(
   auth,
   getProviderReservations
 );
-
+router.patch(
+  "/bookings/:id/complete",
+  auth,
+  completeReservation
+);
 router.get(
   "/analytics",
   auth,

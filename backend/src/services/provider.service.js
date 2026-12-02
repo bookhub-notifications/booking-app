@@ -392,3 +392,17 @@ totalServices:
         monthlyRevenue.rows,
     };
 };
+export const completeReservationService =
+  async (reservationId) => {
+    const result = await pool.query(
+      `
+      UPDATE reservations
+      SET status = 'completed'
+      WHERE id = $1
+      RETURNING *
+      `,
+      [reservationId]
+    );
+
+    return result.rows[0];
+  };
