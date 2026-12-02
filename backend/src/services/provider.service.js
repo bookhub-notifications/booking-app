@@ -394,6 +394,7 @@ totalServices:
 };
 export const completeReservationService =
   async (reservationId) => {
+
     const result = await pool.query(
       `
       UPDATE reservations
@@ -404,5 +405,31 @@ export const completeReservationService =
       [reservationId]
     );
 
-    return result.rows[0];
+    const reservation =
+      result.rows[0];
+
+    await pool.query(
+      `
+      INSERT INTO notifications (
+        user_id,
+        title,
+        message,
+        is_read
+      )
+      VALUES (
+        $1,
+        $2,
+        $3,
+        false
+      )
+      `,
+      [
+        reservation.customer_id,
+        "⭐ Servizio completato",
+        "Il tuo servizio è stato completato. Lascia una recensione al provider.",
+      ]
+    );
+
+    return reservation;
   };
+  
