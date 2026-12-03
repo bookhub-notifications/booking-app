@@ -136,28 +136,32 @@ export default function GlobalSidebar() {
     ],
 
     customer: [
-      {
-        label: "Dashboard",
-        url: "/customer",
-      },
-      {
-        label: "Services",
-        url: "/customer/services",
-      },
-      {
-        label: "My Bookings",
-        url: "/customer/bookings",
-      },
-      {
-        label: `❤️ My Favorites (${favoriteCount})`,
-        url: "/favorites",
-      },
-      {
-        label: messageLabel,
-        url: "/messages",
-      },
-    ],
-  };
+  {
+    label: "Dashboard",
+    url: "/customer",
+  },
+  {
+    label: "Services",
+    url: "/customer/services",
+  },
+  {
+    label: "🏆 Top Providers",
+    url: "/top-providers",
+  },
+  {
+    label: "My Bookings",
+    url: "/customer/bookings",
+  },
+  {
+    label: `❤️ My Favorites (${favoriteCount})`,
+    url: "/favorites",
+  },
+  {
+    label: messageLabel,
+    url: "/messages",
+  },
+],
+};
 
   const color = {
     admin: "bg-gray-900",
