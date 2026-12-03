@@ -16,18 +16,17 @@ export default function CustomerDashboard() {
     useState([]);
 
   useEffect(() => {
-    const user = JSON.parse(
-      localStorage.getItem("user")
-    );
+    const userId =
+      localStorage.getItem("userId");
 
-    if (!user?.id) return;
+    if (!userId) return;
 
     axios
       .get(
         `${API_BASE_URL.replace(
           "/api",
           ""
-        )}/api/customers/${user.id}/analytics`
+        )}/api/customers/${userId}/analytics`
       )
       .then((res) => {
         setAnalytics(res.data);
@@ -36,7 +35,7 @@ export default function CustomerDashboard() {
           `${API_BASE_URL.replace(
             "/api",
             ""
-          )}/api/customers/${user.id}/reservations`
+          )}/api/customers/${userId}/reservations`
         );
       })
       .then((res) => {
@@ -147,9 +146,14 @@ export default function CustomerDashboard() {
                   <td className="p-2">
                     <span
                       className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                        r.status === "confirmed"
+                        r.status ===
+                        "completed"
                           ? "bg-green-100 text-green-700"
-                          : r.status === "pending"
+                          : r.status ===
+                            "confirmed"
+                          ? "bg-blue-100 text-blue-700"
+                          : r.status ===
+                            "pending"
                           ? "bg-yellow-100 text-yellow-700"
                           : "bg-red-100 text-red-700"
                       }`}
