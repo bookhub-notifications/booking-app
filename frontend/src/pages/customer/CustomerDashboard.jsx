@@ -163,7 +163,9 @@ export default function CustomerDashboard() {
                   </td>
 
                   <td className="p-2">
-                    {r.slot_date}
+                    {new Date(
+  r.slot_date
+).toLocaleDateString("it-IT")}
                   </td>
                 </tr>
               ))}
