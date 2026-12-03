@@ -17,7 +17,7 @@ export async function getCustomerAnalyticsService(
     SELECT COUNT(*) AS total
     FROM reservations
     WHERE customer_id = $1
-    AND status = 'confirmed'
+    AND status = 'completed'
     `,
     [customerId]
   );
@@ -43,7 +43,7 @@ export async function getCustomerAnalyticsService(
     JOIN services s
       ON s.id = r.listing_id
     WHERE r.customer_id = $1
-    AND r.status = 'confirmed'
+    AND r.status = 'completed'
     `,
     [customerId]
   );
