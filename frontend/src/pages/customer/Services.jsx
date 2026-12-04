@@ -15,7 +15,7 @@ export default function Services() {
 const [search, setSearch] = useState("");
 const [maxPrice, setMaxPrice] = useState("");
 const [minRating, setMinRating] = useState("");
-
+const [category, setCategory] = useState("");
   useEffect(() => {
     getAllServices()
       .then((res) => {
