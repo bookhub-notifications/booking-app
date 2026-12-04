@@ -365,12 +365,13 @@ return (
             {" "}
             {booking.customer_email}
           </p>
-
-          <p>
-            Data:
-            {" "}
-            {booking.slot_date}
-          </p>
+<p>
+  Data:
+  {" "}
+  {new Date(
+    booking.slot_date
+  ).toLocaleDateString("it-IT")}
+</p>
 
           <p>
             Stato:
@@ -399,8 +400,10 @@ return (
         </p>
 
         <p>
-          📅 {booking.slot_date}
-        </p>
+  📅 {new Date(
+    booking.slot_date
+  ).toLocaleDateString("it-IT")}
+</p>
 
         <p>
           🕒 {booking.start_time} - {booking.end_time}
