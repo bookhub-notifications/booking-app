@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   getNotifications,
   markNotificationAsRead,
@@ -8,10 +9,10 @@ import { io } from "socket.io-client";
 import toast from "react-hot-toast";
 export default function GlobalNavbar() {
   const role = localStorage.getItem("role");
+  const navigate = useNavigate();
 
   const { theme, toggleTheme } =
     useTheme();
-
   const [notifications, setNotifications] =
     useState([]);
 
@@ -64,23 +65,29 @@ useEffect(() => {
   };
 
   const handleNotificationClick =
-  async (id) => {
+  async (notification) => {
     try {
       await markNotificationAsRead(
-        id
+        notification.id
       );
 
       setNotifications((prev) =>
         prev.filter(
-          (notification) =>
-            notification.id !== id
+          (n) => n.id !== notification.id
         )
       );
+
+      if (
+        notification.message?.includes(
+          "Lascia una recensione"
+        )
+      ) {
+        navigate("/customer/bookings");
+      }
     } catch (error) {
       console.error(error);
     }
   };
-
 const handleReadAll =
   async () => {
     try {
@@ -218,10 +225,10 @@ const unreadCount =
                     <div
                       key={notification.id}
                       onClick={() =>
-                        handleNotificationClick(
-                          notification.id
-                        )
-                      }
+  handleNotificationClick(
+    notification
+  )
+}
                       className="
                         p-4
                         border-b
