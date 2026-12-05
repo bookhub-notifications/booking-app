@@ -619,7 +619,11 @@ color: "#fff",
                 color: "#e5e7eb",
               }}
             >
-              {provider.name}
+              {index === 0 ? "🥇 " :
+ index === 1 ? "🥈 " :
+ index === 2 ? "🥉 " :
+ "🏅 "}
+{provider.name}
             </td>
 
             <td
