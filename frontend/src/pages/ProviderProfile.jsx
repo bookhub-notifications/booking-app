@@ -102,16 +102,42 @@ export default function ProviderProfile() {
           )}
 
           <div className="mt-6 flex gap-6 flex-wrap">
+  <div className="font-semibold">
+    ⭐ {provider.average_rating}
+  </div>
 
-            <div className="font-semibold">
-              ⭐ {provider.average_rating}
-            </div>
+  <div className="text-gray-600">
+    {provider.total_reviews} recensioni
+  </div>
+</div>
 
-            <div className="text-gray-600">
-              {provider.total_reviews} recensioni
-            </div>
+<div className="flex flex-wrap gap-2 mt-3">
+  {Number(provider.average_rating) >= 4.5 &&
+    Number(provider.total_reviews) >= 1 && (
+      <span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-bold">
+        🏅 Top Provider
+      </span>
+  )}
 
-          </div>
+  {Number(provider.total_reviews) >= 5 && (
+    <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-bold">
+      ✅ Esperto
+    </span>
+  )}
+
+  {Number(provider.total_reviews) >= 10 && (
+    <span className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-bold">
+      👑 Elite
+    </span>
+  )}
+
+  {Number(provider.average_rating) >= 4.8 &&
+    Number(provider.total_reviews) >= 5 && (
+      <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-bold">
+        🔥 Affidabile
+      </span>
+  )}
+</div>
 
           <div className="mt-6 space-y-2">
 

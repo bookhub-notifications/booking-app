@@ -91,16 +91,42 @@ console.log(res.data);
             </h1>
 
             <div className="mt-4 flex gap-6 items-center flex-wrap">
+  <span className="text-yellow-500 font-bold">
+    ⭐ {service.average_rating}
+  </span>
 
-              <span className="text-yellow-500 font-bold">
-                ⭐ {service.average_rating}
-              </span>
+  <span className="text-gray-500">
+    ({service.total_reviews} recensioni)
+  </span>
+</div>
 
-              <span className="text-gray-500">
-                ({service.total_reviews} recensioni)
-              </span>
+<div className="flex flex-wrap gap-2 mt-3">
+  {Number(service.average_rating) >= 4.5 &&
+    Number(service.total_reviews) >= 1 && (
+      <span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-bold">
+        🏅 Top Provider
+      </span>
+  )}
 
-            </div>
+  {Number(service.total_reviews) >= 5 && (
+    <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-bold">
+      ✅ Esperto
+    </span>
+  )}
+
+  {Number(service.total_reviews) >= 10 && (
+    <span className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-bold">
+      👑 Elite
+    </span>
+  )}
+
+  {Number(service.average_rating) >= 4.8 &&
+    Number(service.total_reviews) >= 5 && (
+      <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-bold">
+        🔥 Affidabile
+      </span>
+  )}
+</div>
 
             {/* PROVIDER */}
 

@@ -144,7 +144,33 @@ return (
       <option value="4">4+</option>
       <option value="5">5</option>
     </select>
+<select
+  value={category}
+  onChange={(e) =>
+    setCategory(e.target.value)
+  }
+  className="border p-2 rounded"
+>
+  <option value="">
+    📂 Tutte le categorie
+  </option>
 
+  <option value="idraulico">
+    Idraulico
+  </option>
+
+  <option value="falegname">
+    Falegname
+  </option>
+
+  <option value="imbianchino">
+    Imbianchino
+  </option>
+
+  <option value="badante">
+    Badante
+  </option>
+</select>
   </div>
 </div>
 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -190,12 +216,33 @@ return (
   ⭐ {s.average_rating} ({s.total_reviews} recensioni)
 </p>
 
-{Number(s.average_rating) >= 4.5 &&
- Number(s.total_reviews) >= 1 && (
-  <div className="mt-2 inline-block bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-bold">
-    🏅 Top Provider
-  </div>
-)}
+<div className="flex flex-wrap gap-2 mt-2">
+  {Number(s.average_rating) >= 4.5 &&
+    Number(s.total_reviews) >= 1 && (
+      <span className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-bold">
+        🏅 Top Provider
+      </span>
+  )}
+
+  {Number(s.total_reviews) >= 5 && (
+    <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-bold">
+      ✅ Esperto
+    </span>
+  )}
+
+  {Number(s.total_reviews) >= 10 && (
+    <span className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-bold">
+      👑 Elite
+    </span>
+  )}
+
+  {Number(s.average_rating) >= 4.8 &&
+    Number(s.total_reviews) >= 5 && (
+      <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-bold">
+        🔥 Affidabile
+      </span>
+  )}
+</div>
         <p className="text-2xl font-bold text-green-600 mt-2">
           €{s.price}
         </p>
