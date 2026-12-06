@@ -18,11 +18,13 @@ API.interceptors.request.use((config) => {
 
 export function createOrder(
   listing_id,
-  slot_id
+  slot_id,
+  coupon_code = ""
 ) {
   return API.post("/create-order", {
     listing_id,
     slot_id,
+    coupon_code,
   });
 }
 

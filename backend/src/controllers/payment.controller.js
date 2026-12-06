@@ -44,8 +44,10 @@ export async function createOrder(
     const slotId = Number(
       req.body.slot_id
     );
+const couponCode =
+  req.body.coupon_code || null;
 
-    if (
+  if (
       !Number.isInteger(listingId) ||
       !Number.isInteger(slotId)
     ) {
@@ -105,9 +107,41 @@ export async function createOrder(
       });
     }
 
-    const amount = Number(
-      service.price
-    ).toFixed(2);
+   let finalPrice =
+  Number(service.price);
+
+let discountPercent = 0;
+
+if (couponCode) {
+  const couponResult =
+    await pool.query(
+      `
+      SELECT *
+      FROM coupons
+      WHERE code = $1
+        AND active = true
+      `,
+      [couponCode]
+    );
+
+  if (couponResult.rows.length > 0) {
+    discountPercent =
+      Number(
+        couponResult.rows[0]
+          .discount_percent
+      );
+
+    finalPrice =
+      finalPrice *
+      (
+        1 -
+        discountPercent / 100
+      );
+  }
+}
+
+const amount =
+  finalPrice.toFixed(2);
 
     const currency = "EUR";
 
@@ -203,6 +237,8 @@ export async function createOrder(
       approvalUrl,
       amount,
       currency,
+    discountPercent,
+couponCode,
     });
   } catch (error) {
     console.error(

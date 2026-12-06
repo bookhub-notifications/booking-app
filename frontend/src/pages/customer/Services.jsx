@@ -16,7 +16,9 @@ const [search, setSearch] = useState("");
 const [maxPrice, setMaxPrice] = useState("");
 const [minRating, setMinRating] = useState("");
 const [category, setCategory] = useState("");
-  useEffect(() => {
+ const [couponCodes, setCouponCodes] =
+  useState({});
+useEffect(() => {
     getAllServices()
       .then((res) => {
         setServices(res.data);
@@ -57,14 +59,18 @@ async function loadSlots(serviceId) {
 }
   async function bookSlot(
   serviceId,
-  slotId
+  slotId,
+  couponCode
 ) {
+
   try {
+  
     const response =
-      await createOrder(
-        Number(serviceId),
-        Number(slotId)
-      );
+  await createOrder(
+    Number(serviceId),
+    Number(slotId),
+    couponCode
+  );
 
     if (
       response.data.approvalUrl
@@ -280,18 +286,37 @@ return (
         Disponibile
       </span>
     </div>
+<p className="text-red-500 font-bold">
+  TEST COUPON
+</p>
 
-    <button
-      className="mt-4 w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition"
-      onClick={() =>
-        bookSlot(
-          s.id,
-          slot.id
-        )
-      }
-    >
-      Prenota Ora
-    </button>
+  <input
+  type="text"
+  value={couponCodes[slot.id] || ""}
+  onChange={(e) =>
+    setCouponCodes((prev) => ({
+      ...prev,
+      [slot.id]:
+        e.target.value.toUpperCase(),
+    }))
+  }  
+  placeholder="🎟️ Codice Coupon (WELCOME10)"
+  className="w-full border p-2 rounded mt-4"
+/>
+
+<button
+  className="mt-4 w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition"
+ onClick={() =>
+bookSlot(
+  s.id,
+  slot.id,
+  couponCodes[slot.id] || ""
+)
+}
+
+>
+  Prenota Ora
+</button>
   </div>
 ))}
       </div>
