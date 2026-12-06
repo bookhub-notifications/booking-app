@@ -286,9 +286,6 @@ return (
         Disponibile
       </span>
     </div>
-<p className="text-red-500 font-bold">
-  TEST COUPON
-</p>
 
   <input
   type="text"
