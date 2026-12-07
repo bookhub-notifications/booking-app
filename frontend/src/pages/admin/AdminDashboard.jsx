@@ -349,6 +349,44 @@ flexWrap: "wrap",
     </p>
   </div>
 </Link>
+  <div
+  style={{
+    padding: "20px",
+    border: "1px solid #ddd",
+    borderRadius: "8px",
+    background: "#fff",
+  }}
+>
+  <h3>💰 Ultimi 7 Giorni</h3>
+
+  <p
+    style={{
+      fontSize: "28px",
+      fontWeight: "bold",
+    }}
+  >
+    €{stats?.revenue7Days ?? 0}
+  </p>
+</div>
+  <div
+  style={{
+    padding: "20px",
+    border: "1px solid #ddd",
+    borderRadius: "8px",
+    background: "#fff",
+  }}
+>
+  <h3>💰 Ultimi 30 Giorni</h3>
+
+  <p
+    style={{
+      fontSize: "28px",
+      fontWeight: "bold",
+    }}
+  >
+    €{stats?.revenue30Days ?? 0}
+  </p>
+</div>
   <div style={{
     padding: "20px",
     border: "1px solid #ddd",

@@ -416,7 +416,33 @@ const couponsUsed =
     FROM reservations
     WHERE coupon_code IS NOT NULL
   `);
-    const approvedProviders =
+    const revenue7Days =
+  await pool.query(`
+    SELECT COALESCE(
+      SUM(s.price),
+      0
+    ) AS revenue
+    FROM reservations r
+    JOIN services s
+      ON s.id = r.listing_id
+    WHERE r.status = 'confirmed'
+      AND r.created_at >=
+      NOW() - INTERVAL '7 days'
+  `);
+ const revenue30Days =
+  await pool.query(`
+    SELECT COALESCE(
+      SUM(s.price),
+      0
+    ) AS revenue
+    FROM reservations r
+    JOIN services s
+      ON s.id = r.listing_id
+    WHERE r.status = 'confirmed'
+      AND r.created_at >=
+      NOW() - INTERVAL '30 days'
+  `);
+  const approvedProviders =
       await pool.query(
         `
         SELECT COUNT(*)
@@ -631,7 +657,13 @@ topProviders:
 couponsUsed: Number(
   couponsUsed.rows[0].total
 ),
-        newUsers: Number(
+     revenue7Days: Number(
+  revenue7Days.rows[0].revenue
+),  
+revenue30Days: Number(
+  revenue30Days.rows[0].revenue
+),
+newUsers: Number(
   newUsers.rows[0].count
 ),
 
