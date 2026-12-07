@@ -1194,12 +1194,13 @@ router.get(
       const result =
         await pool.query(`
           SELECT
-            coupon_code,
-            COUNT(*) AS utilizzi
-          FROM reservations
-          WHERE coupon_code IS NOT NULL
-          GROUP BY coupon_code
-          ORDER BY utilizzi DESC
+  coupon_code,
+  MAX(discount_percent) AS sconto,
+  COUNT(*) AS utilizzi
+FROM reservations
+WHERE coupon_code IS NOT NULL
+GROUP BY coupon_code
+ORDER BY utilizzi DESC
         `);
 
       res.json({

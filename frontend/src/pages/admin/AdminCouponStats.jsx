@@ -41,21 +41,23 @@ export default function AdminCouponStats() {
         }}
       >
         <thead>
-          <tr>
-            <th>Coupon</th>
-            <th>Utilizzi</th>
-          </tr>
-        </thead>
+  <tr>
+    <th>Coupon</th>
+    <th>Sconto</th>
+    <th>Utilizzi</th>
+  </tr>
+</thead>
 
-        <tbody>
-          {stats.map((item) => (
-            <tr key={item.coupon_code}>
-              <td>{item.coupon_code}</td>
-              <td>{item.utilizzi}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </AdminLayout>
+    <tbody>
+  {stats.map((item) => (
+    <tr key={item.coupon_code}>
+      <td>{item.coupon_code}</td>
+      <td>{item.sconto}%</td>
+      <td>{item.utilizzi}</td>
+    </tr>
+  ))}
+</tbody>          
+</table>
+</AdminLayout>
   );
 }
