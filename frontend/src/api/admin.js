@@ -221,3 +221,9 @@ export async function toggleCoupon(
 
   return response.data;
 }
+export async function getCouponStats() {
+  const response =
+    await API.get("/coupon-stats");
+
+  return response.data;
+}

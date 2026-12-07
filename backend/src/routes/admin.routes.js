@@ -1181,4 +1181,40 @@ router.patch(
     }
   }
 );
+/*
+=================================================
+COUPON STATISTICS
+=================================================
+*/
+
+router.get(
+  "/coupon-stats",
+  async (req, res) => {
+    try {
+      const result =
+        await pool.query(`
+          SELECT
+            coupon_code,
+            COUNT(*) AS utilizzi
+          FROM reservations
+          WHERE coupon_code IS NOT NULL
+          GROUP BY coupon_code
+          ORDER BY utilizzi DESC
+        `);
+
+      res.json({
+        success: true,
+        stats: result.rows,
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+        error:
+          "Errore statistiche coupon",
+      });
+    }
+  }
+);
 export default router;

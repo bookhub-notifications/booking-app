@@ -100,6 +100,13 @@ export default function AdminSidebar() {
 >
   🎟 Coupons
 </NavLink>
+        <Link
+  to="/admin/coupon-stats"
+  className="sidebar-link"
+>
+  📊 Coupon Statistics
+</Link>
+
         <NavLink
           to="/admin/providers"
           style={linkStyle}
