@@ -321,7 +321,25 @@ flexWrap: "wrap",
       {stats?.reservations ?? 0}
     </p>
   </div>
+<div
+  style={{
+    padding: "20px",
+    border: "1px solid #ddd",
+    borderRadius: "8px",
+    background: "#fff",
+  }}
+>
+  <h3>🎟 Coupon Utilizzati</h3>
 
+  <p
+    style={{
+      fontSize: "28px",
+      fontWeight: "bold",
+    }}
+  >
+    {stats?.couponsUsed ?? 0}
+  </p>
+</div>
   <div style={{
     padding: "20px",
     border: "1px solid #ddd",

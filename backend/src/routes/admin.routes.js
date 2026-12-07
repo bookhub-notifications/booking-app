@@ -410,7 +410,12 @@ router.get("/stats", async (req, res) => {
         WHERE r.status = 'confirmed'
         `
       );
-
+const couponsUsed =
+  await pool.query(`
+    SELECT COUNT(*) AS total
+    FROM reservations
+    WHERE coupon_code IS NOT NULL
+  `);
     const approvedProviders =
       await pool.query(
         `
@@ -623,7 +628,10 @@ topProviders:
         reviews: Number(
           reviews.rows[0].count
         ),
-newUsers: Number(
+couponsUsed: Number(
+  couponsUsed.rows[0].total
+),
+        newUsers: Number(
   newUsers.rows[0].count
 ),
 
@@ -1214,6 +1222,67 @@ ORDER BY utilizzi DESC
         success: false,
         error:
           "Errore statistiche coupon",
+      });
+    }
+  }
+);
+router.get(
+  "/dashboard-stats",
+  async (req, res) => {
+    try {
+      const revenue =
+        await pool.query(`
+          SELECT
+            COALESCE(
+              SUM(amount),
+              0
+            ) AS total_revenue
+          FROM payment_orders
+          WHERE status = 'COMPLETED'
+        `);
+
+      const reservations =
+        await pool.query(`
+          SELECT COUNT(*) AS total
+          FROM reservations
+        `);
+
+      const coupons =
+        await pool.query(`
+          SELECT COUNT(*) AS total
+          FROM reservations
+          WHERE coupon_code IS NOT NULL
+        `);
+
+      const providers =
+        await pool.query(`
+          SELECT COUNT(*) AS total
+          FROM providers
+          WHERE status = 'approved'
+        `);
+
+      res.json({
+        success: true,
+        stats: {
+          revenue:
+            revenue.rows[0]
+              .total_revenue,
+          reservations:
+            reservations.rows[0]
+              .total,
+          coupons:
+            coupons.rows[0]
+              .total,
+          providers:
+            providers.rows[0]
+              .total,
+        },
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
       });
     }
   }
