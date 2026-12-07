@@ -321,25 +321,34 @@ flexWrap: "wrap",
       {stats?.reservations ?? 0}
     </p>
   </div>
-<div
+<Link
+  to="/admin/coupon-stats"
   style={{
-    padding: "20px",
-    border: "1px solid #ddd",
-    borderRadius: "8px",
-    background: "#fff",
+    textDecoration: "none",
+    color: "inherit",
   }}
 >
-  <h3>🎟 Coupon Utilizzati</h3>
-
-  <p
+  <div
     style={{
-      fontSize: "28px",
-      fontWeight: "bold",
+      padding: "20px",
+      border: "1px solid #ddd",
+      borderRadius: "8px",
+      background: "#fff",
+      cursor: "pointer",
     }}
   >
-    {stats?.couponsUsed ?? 0}
-  </p>
-</div>
+    <h3>🎟 Coupon Utilizzati</h3>
+
+    <p
+      style={{
+        fontSize: "28px",
+        fontWeight: "bold",
+      }}
+    >
+      {stats?.couponsUsed ?? 0}
+    </p>
+  </div>
+</Link>
   <div style={{
     padding: "20px",
     border: "1px solid #ddd",
