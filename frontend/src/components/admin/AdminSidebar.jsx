@@ -94,7 +94,12 @@ export default function AdminSidebar() {
         >
           ⭐ Reviews
         </NavLink>
-
+<NavLink
+  to="/admin/coupons"
+  style={linkStyle}
+>
+  🎟 Coupons
+</NavLink>
         <NavLink
           to="/admin/providers"
           style={linkStyle}

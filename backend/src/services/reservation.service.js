@@ -1,11 +1,12 @@
 import { pool } from "../config/db.js";
 import { sendMail } from "../config/email.js";
-
 export const createReservationService = async ({
   customer_id,
   listing_id,
   slot_id,
   payment_status = "pending",
+  coupon_code = null,
+  discount_percent = 0,
 }) => {
   if (payment_status !== "completed") {
     throw new Error(
@@ -94,27 +95,33 @@ FROM services s
     const result = await db.query(
       `
       INSERT INTO reservations (
-        customer_id,
-        provider_id,
-        listing_id,
-        slot_id,
-        status
-      )
+  customer_id,
+  provider_id,
+  listing_id,
+  slot_id,
+  status,
+  coupon_code,
+  discount_percent
+)
       VALUES (
-        $1,
-        $2,
-        $3,
-        $4,
-        'confirmed'
-      )
+  $1,
+  $2,
+  $3,
+  $4,
+  'confirmed',
+  $5,
+  $6
+)
       RETURNING *
       `,
       [
-        customer_id,
-        listing.rows[0].provider_id,
-        listing_id,
-        slot_id,
-      ]
+  customer_id,
+  listing.rows[0].provider_id,
+  listing_id,
+  slot_id,
+  coupon_code,
+  discount_percent,
+]
     );
 const providerUser = await db.query(
   `

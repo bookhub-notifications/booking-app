@@ -1038,4 +1038,147 @@ router.delete("/reviews/:id", async (req, res) => {
     });
   }
 });
+/*
+=================================================
+COUPONS
+=================================================
+*/
+
+router.get("/coupons", async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        id,
+        code,
+        discount_percent,
+        active,
+        expires_at,
+        created_at
+      FROM coupons
+      ORDER BY id DESC
+    `);
+
+    res.json({
+      success: true,
+      coupons: result.rows,
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      error: "Errore caricamento coupon",
+    });
+  }
+});
+router.post("/coupons", async (req, res) => {
+  try {
+   const {
+  code,
+  discount_percent,
+  expires_at,
+} = req.body;
+
+    const result = await pool.query(
+      `
+      INSERT INTO coupons (
+  code,
+  discount_percent,
+  active,
+  expires_at
+)
+VALUES (
+  $1,
+  $2,
+  true,
+  $3
+)
+    RETURNING *
+    `,
+    [
+  code.toUpperCase(),
+  discount_percent,
+  expires_at || null,
+]
+    );
+
+    res.json({
+      success: true,
+      coupon: result.rows[0],
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      error: "Errore creazione coupon",
+    });
+  }
+});
+/*
+=================================================
+DELETE COUPON
+=================================================
+*/
+
+router.delete("/coupons/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    await pool.query(
+      `
+      DELETE FROM coupons
+      WHERE id = $1
+      `,
+      [id]
+    );
+
+    res.json({
+      success: true,
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      error: "Errore eliminazione coupon",
+    });
+  }
+});
+/*
+=================================================
+TOGGLE COUPON
+=================================================
+*/
+
+router.patch(
+  "/coupons/:id/toggle",
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+
+      const result = await pool.query(
+        `
+        UPDATE coupons
+        SET active = NOT active
+        WHERE id = $1
+        RETURNING *
+        `,
+        [id]
+      );
+
+      res.json({
+        success: true,
+        coupon: result.rows[0],
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+        error: "Errore aggiornamento coupon",
+      });
+    }
+  }
+);
 export default router;

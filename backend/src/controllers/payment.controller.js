@@ -47,6 +47,8 @@ export async function createOrder(
 const couponCode =
   req.body.coupon_code || null;
 
+
+
   if (
       !Number.isInteger(listingId) ||
       !Number.isInteger(slotId)
@@ -117,9 +119,14 @@ if (couponCode) {
     await pool.query(
       `
       SELECT *
-      FROM coupons
-      WHERE code = $1
-        AND active = true
+FROM coupons
+WHERE code = $1
+  AND active = true
+  AND (
+    expires_at IS NULL
+    OR expires_at > NOW()
+  )
+
       `,
       [couponCode]
     );
@@ -192,36 +199,41 @@ const amount =
       await readPayPalResponse(
         paypalResponse
       );
-
     await pool.query(
       `
       INSERT INTO payment_orders (
-        paypal_order_id,
-        customer_id,
-        listing_id,
-        slot_id,
-        amount,
-        currency,
-        status
-      )
-      VALUES (
-        $1,
-        $2,
-        $3,
-        $4,
-        $5,
-        $6,
-        'CREATED'
-      )
+  paypal_order_id,
+  customer_id,
+  listing_id,
+  slot_id,
+  amount,
+  currency,
+  status,
+  coupon_code,
+  discount_percent
+)
+VALUES (
+  $1,
+  $2,
+  $3,
+  $4,
+  $5,
+  $6,
+  'CREATED',
+  $7,
+  $8
+)
       `,
       [
-        paypalOrder.id,
-        customerId,
-        listingId,
-        slotId,
-        amount,
-        currency,
-      ]
+  paypalOrder.id,
+  customerId,
+  listingId,
+  slotId,
+  amount,
+  currency,
+  couponCode,
+  discountPercent,
+]
     );
 
     const approvalUrl =
@@ -416,15 +428,16 @@ const customerEmail =
      */
     console.log("SONO IN CAPTURE ORDER ✅");
     const reservation =
-  await createReservationService({
-    customer_id: customerId,
-    listing_id:
-      payment.listing_id,
-    slot_id:
-      payment.slot_id,
-    payment_status:
-      "completed",
-  });
+ await createReservationService({
+  customer_id: customerId,
+  listing_id: payment.listing_id,
+  slot_id: payment.slot_id,
+  payment_status: "completed",
+  coupon_code:
+    payment.coupon_code || null,
+  discount_percent:
+    payment.discount_percent || 0,
+});
   console.log(
   "PRENOTAZIONE CREATA:",
   reservation

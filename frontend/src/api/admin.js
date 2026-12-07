@@ -98,6 +98,7 @@ export async function getReservations() {
 
   return response.data;
 }
+
 /*
 =====================================
 ADMIN USERS
@@ -110,6 +111,7 @@ export async function getUsers() {
 
   return response.data;
 }
+
 export async function changeUserRole(
   id,
   role
@@ -121,6 +123,7 @@ export async function changeUserRole(
 
   return response.data;
 }
+
 export async function suspendUser(id) {
   const response = await API.patch(
     `/users/${id}/suspend`
@@ -136,6 +139,7 @@ export async function reactivateUser(id) {
 
   return response.data;
 }
+
 export async function getUserDetails(id) {
   const response = await API.get(
     `/users/${id}`
@@ -143,6 +147,7 @@ export async function getUserDetails(id) {
 
   return response.data;
 }
+
 export async function deleteUser(id) {
   const response = await API.delete(
     `/users/${id}`
@@ -150,6 +155,7 @@ export async function deleteUser(id) {
 
   return response.data;
 }
+
 /*
 =====================================
 ADMIN REVIEWS
@@ -162,10 +168,56 @@ export async function getReviews() {
 
   return response.data;
 }
+
 export async function deleteReview(id) {
   const response = await API.delete(
     `/reviews/${id}`
   );
+
+  return response.data;
+}
+
+/*
+=====================================
+ADMIN COUPONS
+=====================================
+*/
+
+export async function getCoupons() {
+  const response =
+    await API.get("/coupons");
+
+  return response.data;
+}
+export async function createCoupon(
+  code,
+  discount_percent,
+  expires_at
+) {
+  const response =
+    await API.post("/coupons", {
+      code,
+      discount_percent,
+      expires_at,
+    });
+
+  return response.data;
+}
+export async function deleteCoupon(id) {
+  const response =
+    await API.delete(
+      `/coupons/${id}`
+    );
+
+  return response.data;
+}
+export async function toggleCoupon(
+  id
+) {
+  const response =
+    await API.patch(
+      `/coupons/${id}/toggle`
+    );
 
   return response.data;
 }
