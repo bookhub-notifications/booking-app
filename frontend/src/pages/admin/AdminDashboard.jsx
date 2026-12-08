@@ -387,6 +387,31 @@ flexWrap: "wrap",
     €{stats?.revenue30Days ?? 0}
   </p>
 </div>
+  <div
+  style={{
+    padding: "20px",
+    border: "1px solid #ddd",
+    borderRadius: "8px",
+    background: "#fff",
+  }}
+>
+  <h3>🏆 Coupon Più Usato</h3>
+
+  <p
+    style={{
+      fontSize: "22px",
+      fontWeight: "bold",
+    }}
+  >
+    {stats?.topCoupon?.coupon_code ??
+      "Nessuno"}
+  </p>
+
+  <small>
+    {stats?.topCoupon?.utilizzi ?? 0}
+    {" "}utilizzi
+  </small>
+</div>
   <div style={{
     padding: "20px",
     border: "1px solid #ddd",

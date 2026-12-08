@@ -442,6 +442,17 @@ const couponsUsed =
       AND r.created_at >=
       NOW() - INTERVAL '30 days'
   `);
+  const topCoupon =
+  await pool.query(`
+    SELECT
+      coupon_code,
+      COUNT(*) AS utilizzi
+    FROM reservations
+    WHERE coupon_code IS NOT NULL
+    GROUP BY coupon_code
+    ORDER BY utilizzi DESC
+    LIMIT 1
+  `);
   const approvedProviders =
       await pool.query(
         `
@@ -657,7 +668,9 @@ topProviders:
 couponsUsed: Number(
   couponsUsed.rows[0].total
 ),
-     revenue7Days: Number(
+   topCoupon:
+  topCoupon.rows[0] || null, 
+revenue7Days: Number(
   revenue7Days.rows[0].revenue
 ),  
 revenue30Days: Number(
