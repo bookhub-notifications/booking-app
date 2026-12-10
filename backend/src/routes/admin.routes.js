@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import verifyAdminToken from "../middleware/verifyAdminToken.js";
 import { JWT_SECRET } from "../config/env.js";
-
+import { sendMail } from "../config/email.js";
 const router = express.Router();
 
 /*
@@ -1328,6 +1328,70 @@ router.get(
 
       res.status(500).json({
         success: false,
+      });
+    }
+  }
+);
+/*
+=====================================
+SEND COUPON EMAIL
+=====================================
+*/
+
+router.post(
+  "/send-coupon-email",
+  async (req, res) => {
+    try {
+      const {
+        couponCode,
+        discountPercent,
+      } = req.body;
+const users =
+  await pool.query(`
+    SELECT email
+    FROM users
+    WHERE is_active = true
+      AND role = 'customer'
+  `);
+
+      for (const user of users.rows) {
+        await sendMail({
+          to: user.email,
+          subject:
+            "🎁 Hai ricevuto un coupon speciale!",
+
+          html: `
+            <h2>🎟 Nuovo Coupon Disponibile</h2>
+
+            <p>
+              Usa il coupon:
+            </p>
+
+            <h1>${couponCode}</h1>
+
+            <p>
+              Ottieni uno sconto del
+              <strong>
+                ${discountPercent}%
+              </strong>
+              sulla tua prossima prenotazione.
+            </p>
+          `,
+        });
+      }
+
+      res.json({
+        success: true,
+        sent: users.rows.length,
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+        error:
+          "Errore invio coupon",
       });
     }
   }

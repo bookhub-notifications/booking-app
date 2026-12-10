@@ -5,6 +5,7 @@ import {
   createCoupon,
   deleteCoupon,
   toggleCoupon,
+sendCouponEmail
 } from "../../api/admin";
 export default function AdminCoupons() {
   const [coupons, setCoupons] = useState([]);
@@ -73,6 +74,35 @@ async function handleToggleCoupon(
     loadCoupons();
   } catch (error) {
     console.error(error);
+  }
+}
+async function handleSendCoupon(
+  coupon
+) {
+ const confirmed =
+  window.confirm(
+    `Inviare il coupon ${coupon.code} a tutti i clienti?`
+  );
+
+if (!confirmed) {
+  return;
+}
+  try {
+    const result =
+      await sendCouponEmail(
+        coupon.code,
+        coupon.discount_percent
+      );
+
+    alert(
+      `✅ Email inviate a ${result.sent} utenti`
+    );
+  } catch (error) {
+    console.error(error);
+
+    alert(
+      "Errore durante l'invio del coupon"
+    );
   }
 }
 return (
@@ -227,7 +257,21 @@ return (
       ? "⏸ Disattiva"
       : "▶ Attiva"}
   </button>
-
+<button
+  onClick={() =>
+    handleSendCoupon(coupon)
+  }
+  style={{
+    background: "#2563eb",
+    color: "#fff",
+    border: "none",
+    padding: "6px 12px",
+    borderRadius: "6px",
+    cursor: "pointer",
+  }}
+>
+  📧 Invia
+</button>
   <button
     onClick={() =>
       handleDeleteCoupon(

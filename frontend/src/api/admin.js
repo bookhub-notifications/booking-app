@@ -233,3 +233,18 @@ export async function getDashboardStats() {
 
   return response.data;
 }
+export async function sendCouponEmail(
+  couponCode,
+  discountPercent
+) {
+  const response =
+    await API.post(
+      "/send-coupon-email",
+      {
+        couponCode,
+        discountPercent,
+      }
+    );
+
+  return response.data;
+}
