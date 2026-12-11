@@ -256,3 +256,11 @@ export async function getCouponCampaigns() {
 
   return response.data;
 }
+export async function getProviderAnalytics() {
+  const response =
+    await API.get(
+      "/provider-analytics"
+    );
+
+  return response.data;
+}

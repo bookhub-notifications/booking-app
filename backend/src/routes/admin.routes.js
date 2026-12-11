@@ -1462,4 +1462,72 @@ router.get(
     }
   }
 );
+router.get(
+  "/provider-analytics",
+  async (req, res) => {
+    try {
+      const result =
+        await pool.query(`
+          SELECT
+            p.id,
+            p.name,
+
+            COUNT(
+              DISTINCT r.id
+            ) AS bookings,
+
+            COALESCE(
+  SUM(
+    CASE
+      WHEN r.id IS NOT NULL
+      THEN s.price
+      ELSE 0
+    END
+  ),
+  0
+) AS revenue,
+
+            COALESCE(
+              AVG(rv.rating),
+              0
+            ) AS rating,
+
+            COUNT(
+              DISTINCT s.id
+            ) AS services
+
+          FROM providers p
+
+          LEFT JOIN services s
+            ON s.provider_id = p.id
+
+          LEFT JOIN reservations r
+            ON r.listing_id = s.id
+            AND r.status = 'confirmed'
+
+          LEFT JOIN reviews rv
+            ON rv.provider_id = p.id
+
+          GROUP BY
+            p.id,
+            p.name
+
+          ORDER BY
+            revenue DESC
+        `);
+
+      res.json({
+        success: true,
+        providers: result.rows,
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+      });
+    }
+  }
+);
 export default router;
