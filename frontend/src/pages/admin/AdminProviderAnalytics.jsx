@@ -5,7 +5,15 @@ import AdminLayout from "../../components/admin/AdminLayout";
 import {
   getProviderAnalytics,
 } from "../../api/admin";
-
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
 export default function AdminProviderAnalytics() {
   const [providers, setProviders] =
     useState([]);
@@ -26,7 +34,11 @@ export default function AdminProviderAnalytics() {
         sum + Number(provider.revenue),
       0
     );
-
+const providersWithRevenue =
+  providers.filter(
+    (provider) =>
+      Number(provider.revenue) > 0
+  );
   const ratedProviders =
   providers.filter(
     (provider) =>
@@ -142,6 +154,46 @@ const averageRating =
             {averageRating}
           </p>
         </div>
+            </div>
+
+      <div
+        style={{
+          background: "#fff",
+          padding: "20px",
+          borderRadius: "8px",
+          border: "1px solid #ddd",
+          marginBottom: "20px",
+        }}
+      >
+        <h3>
+          💰 Revenue by Provider
+        </h3>
+
+        <ResponsiveContainer
+          width="100%"
+          height={350}
+        >
+         <BarChart
+  data={providersWithRevenue}
+>
+            <CartesianGrid
+              strokeDasharray="3 3"
+            />
+
+            <XAxis
+              dataKey="name"
+            />
+
+            <YAxis />
+
+            <Tooltip />
+
+            <Bar
+              dataKey="revenue"
+              fill="#16a34a"
+            />
+          </BarChart>
+        </ResponsiveContainer>
       </div>
 
       <table
