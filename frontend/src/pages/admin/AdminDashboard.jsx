@@ -63,6 +63,14 @@ const bookingTrendData =
   stats?.bookingTrend ?? [];
 const revenueTrendData =
   stats?.revenueTrend ?? [];
+  const couponConversion =
+  stats?.totalEmailsSent > 0
+    ? (
+        (stats?.couponsUsed /
+          stats?.totalEmailsSent) *
+        100
+      ).toFixed(2)
+    : 0;
   console.log("STATS:", stats);
 console.log(
   "MONTHLY REVENUE:",
@@ -411,6 +419,45 @@ flexWrap: "wrap",
     {stats?.topCoupon?.utilizzi ?? 0}
     {" "}utilizzi
   </small>
+</div>
+  <div
+  style={{
+    padding: "20px",
+    border: "1px solid #ddd",
+    borderRadius: "8px",
+    background: "#fff",
+  }}
+>
+  <h3>📧 Email Inviate</h3>
+
+  <p
+    style={{
+      fontSize: "28px",
+      fontWeight: "bold",
+    }}
+  >
+    {stats?.totalEmailsSent ?? 0}
+  </p>
+</div>
+  <div
+  style={{
+    padding: "20px",
+    border: "1px solid #ddd",
+    borderRadius: "8px",
+    background: "#fff",
+  }}
+>
+  <h3>📊 Conversione Coupon</h3>
+
+  <p
+    style={{
+      fontSize: "28px",
+      fontWeight: "bold",
+      color: "#16a34a",
+    }}
+  >
+    {couponConversion}%
+  </p>
 </div>
   <div style={{
     padding: "20px",

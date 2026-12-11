@@ -416,7 +416,16 @@ const couponsUsed =
     FROM reservations
     WHERE coupon_code IS NOT NULL
   `);
-    const revenue7Days =
+    const totalEmailsSent =
+  await pool.query(`
+    SELECT
+      COALESCE(
+        SUM(recipients_count),
+        0
+      ) AS total
+    FROM coupon_campaigns
+  `);
+  const revenue7Days =
   await pool.query(`
     SELECT COALESCE(
       SUM(s.price),
@@ -680,7 +689,10 @@ topProviders:
 couponsUsed: Number(
   couponsUsed.rows[0].total
 ),
-   topCoupon:
+totalEmailsSent: Number(
+  totalEmailsSent.rows[0].total
+),  
+topCoupon:
   topCoupon.rows[0] || null, 
 revenue7Days: Number(
   revenue7Days.rows[0].revenue
