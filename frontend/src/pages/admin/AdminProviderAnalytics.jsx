@@ -193,12 +193,13 @@ const averageRating =
           {revenueShare}%
         </td>
 
-        <td>
-          ⭐{" "}
-          {Number(
-            provider.rating
-          ).toFixed(1)}
-        </td>
+       <td>
+  {Number(provider.rating) > 0
+    ? `⭐ ${Number(
+        provider.rating
+      ).toFixed(1)}`
+    : "—"}
+</td>
 
         <td>
           {provider.services}
