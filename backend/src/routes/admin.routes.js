@@ -1530,4 +1530,62 @@ router.get(
     }
   }
 );
+router.get(
+  "/customer-analytics",
+  async (req, res) => {
+    try {
+      const result =
+        await pool.query(`
+          SELECT
+            u.id,
+            u.email,
+
+            COUNT(
+              DISTINCT r.id
+            ) AS bookings,
+
+            COALESCE(
+              SUM(
+                CASE
+                  WHEN r.id IS NOT NULL
+                  THEN s.price
+                  ELSE 0
+                END
+              ),
+              0
+            ) AS spent
+
+          FROM users u
+
+          LEFT JOIN reservations r
+  ON r.customer_id = u.id
+  AND r.status = 'confirmed'
+
+          LEFT JOIN services s
+            ON s.id = r.listing_id
+
+          WHERE u.role = 'customer'
+
+          GROUP BY
+            u.id,
+            u.email
+
+          ORDER BY
+            spent DESC
+        `);
+console.log(result.rows);
+      res.json({
+        success: true,
+        customers: result.rows,
+      });
+
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+      });
+    }
+  }
+);
 export default router;

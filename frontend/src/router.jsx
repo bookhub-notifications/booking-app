@@ -17,6 +17,7 @@ import AdminCoupons from "./pages/admin/AdminCoupons";
 import AdminCouponStats from "./pages/admin/AdminCouponStats";
 import AdminCouponCampaigns from "./pages/admin/AdminCouponCampaigns";
 import AdminProviderAnalytics from "./pages/admin/AdminProviderAnalytics";
+import AdminCustomerAnalytics from "./pages/admin/AdminCustomerAnalytics";
 // PROVIDER
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
 import ProviderSetup from "./pages/provider/ProviderSetup";
@@ -211,6 +212,14 @@ export default function App() {
   }
 />
 <Route
+  path="/admin/customer-analytics"
+  element={
+    <ProtectedRoute role="admin">
+      <AdminCustomerAnalytics />
+    </ProtectedRoute>
+  }
+/>
+< Route
   path="/provider"
   element={
     <ProtectedRoute role="provider">

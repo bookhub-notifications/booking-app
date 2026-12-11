@@ -120,6 +120,11 @@ export default function AdminSidebar() {
   📈 Provider Analytics
 </NavLink>   
         <NavLink
+  to="/admin/customer-analytics"
+>
+  👥 Customer Analytics
+</NavLink>
+        <NavLink
           to="/admin/providers"
           style={linkStyle}
         >

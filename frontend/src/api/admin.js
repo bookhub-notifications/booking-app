@@ -264,3 +264,11 @@ export async function getProviderAnalytics() {
 
   return response.data;
 }
+export async function getCustomerAnalytics() {
+  const response =
+    await API.get(
+      "/customer-analytics"
+    );
+
+  return response.data;
+}
