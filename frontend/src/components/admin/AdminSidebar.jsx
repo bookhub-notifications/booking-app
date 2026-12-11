@@ -107,6 +107,12 @@ export default function AdminSidebar() {
   📊 Coupon Statistics
 </NavLink>
 
+      <NavLink
+  to="/admin/coupon-campaigns"
+  style={linkStyle}
+>
+  📨 Coupon Campaigns
+</NavLink>  
         <NavLink
           to="/admin/providers"
           style={linkStyle}

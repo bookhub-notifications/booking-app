@@ -1379,7 +1379,25 @@ const users =
           `,
         });
       }
-
+await pool.query(
+  `
+    INSERT INTO coupon_campaigns (
+      coupon_code,
+      discount_percent,
+      recipients_count
+    )
+    VALUES (
+      $1,
+      $2,
+      $3
+    )
+  `,
+  [
+    couponCode,
+    discountPercent,
+    users.rows.length,
+  ]
+);
       res.json({
         success: true,
         sent: users.rows.length,
@@ -1392,6 +1410,30 @@ const users =
         success: false,
         error:
           "Errore invio coupon",
+      });
+    }
+  }
+);
+router.get(
+  "/coupon-campaigns",
+  async (req, res) => {
+    try {
+      const result =
+        await pool.query(`
+          SELECT *
+          FROM coupon_campaigns
+          ORDER BY id DESC
+        `);
+
+      res.json({
+        success: true,
+        campaigns: result.rows,
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
       });
     }
   }

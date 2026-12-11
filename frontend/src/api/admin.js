@@ -248,3 +248,11 @@ export async function sendCouponEmail(
 
   return response.data;
 }
+export async function getCouponCampaigns() {
+  const response =
+    await API.get(
+      "/coupon-campaigns"
+    );
+
+  return response.data;
+}
