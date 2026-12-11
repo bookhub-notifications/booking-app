@@ -592,12 +592,20 @@ const newReviews =
     WHERE created_at >=
       NOW() - INTERVAL '30 days'
   `);
-  const monthlyRevenue =
-  await pool.query(
-    `
+ const monthlyRevenue =
+  await pool.query(`
+    WITH months AS (
+      SELECT
+        generate_series(
+          DATE_TRUNC('month', NOW()) - INTERVAL '11 months',
+          DATE_TRUNC('month', NOW()),
+          INTERVAL '1 month'
+        ) AS month_date
+    )
+
     SELECT
       TO_CHAR(
-        DATE_TRUNC('month', r.created_at),
+        months.month_date,
         'Mon'
       ) AS month,
 
@@ -606,20 +614,24 @@ const newReviews =
         0
       ) AS revenue
 
-    FROM reservations r
+    FROM months
 
-    JOIN services s
+    LEFT JOIN reservations r
+      ON DATE_TRUNC(
+           'month',
+           r.created_at
+         ) = months.month_date
+      AND r.status = 'confirmed'
+
+    LEFT JOIN services s
       ON s.id = r.listing_id
 
-    WHERE r.status = 'confirmed'
-
     GROUP BY
-      DATE_TRUNC('month', r.created_at)
+      months.month_date
 
     ORDER BY
-      DATE_TRUNC('month', r.created_at)
-    `
-  );
+      months.month_date
+  `);
     res.json({
       success: true,
       stats: {
