@@ -1588,4 +1588,128 @@ console.log(result.rows);
     }
   }
 );
+router.get(
+  "/business-intelligence",
+  async (req, res) => {
+    try {
+      const revenue =
+        await pool.query(`
+          SELECT
+            COALESCE(
+              SUM(s.price),
+              0
+            ) AS total
+          FROM reservations r
+          JOIN services s
+            ON s.id = r.listing_id
+          WHERE r.status = 'confirmed'
+        `);
+
+      const bookings =
+        await pool.query(`
+          SELECT
+            COUNT(*) AS total
+          FROM reservations
+          WHERE status = 'confirmed'
+        `);
+
+      const activeCustomers =
+        await pool.query(`
+          SELECT
+            COUNT(
+              DISTINCT customer_id
+            ) AS total
+          FROM reservations
+          WHERE status = 'confirmed'
+        `);
+
+     const activeProviders =
+  await pool.query(`
+    SELECT
+      COUNT(
+        DISTINCT provider_id
+      ) AS total
+    FROM reservations
+    WHERE status = 'confirmed'
+  `);
+
+const topProvider =
+  await pool.query(`
+    SELECT
+      p.name,
+      SUM(s.price) AS revenue
+    FROM providers p
+    JOIN services s
+      ON s.provider_id = p.id
+    JOIN reservations r
+      ON r.listing_id = s.id
+    WHERE r.status = 'confirmed'
+    GROUP BY p.id, p.name
+    ORDER BY revenue DESC
+    LIMIT 1
+  `);
+
+const topCustomer =
+  await pool.query(`
+    SELECT
+      u.email,
+      SUM(s.price) AS spent
+    FROM users u
+    JOIN reservations r
+      ON r.customer_id = u.id
+    JOIN services s
+      ON s.id = r.listing_id
+    WHERE r.status = 'confirmed'
+    GROUP BY u.id, u.email
+    ORDER BY spent DESC
+    LIMIT 1
+  `);
+
+const topService =
+  await pool.query(`
+    SELECT
+      s.title,
+      SUM(s.price) AS revenue
+    FROM services s
+    JOIN reservations r
+      ON r.listing_id = s.id
+    WHERE r.status = 'confirmed'
+    GROUP BY s.id, s.title
+    ORDER BY revenue DESC
+    LIMIT 1
+  `);
+
+res.json({
+  success: true,
+
+  revenue:
+    revenue.rows[0].total,
+
+  bookings:
+    bookings.rows[0].total,
+
+  activeCustomers:
+    activeCustomers.rows[0].total,
+
+  activeProviders:
+    activeProviders.rows[0].total,
+
+  topProvider:
+    topProvider.rows[0] ?? null,
+
+  topCustomer:
+    topCustomer.rows[0] ?? null,
+
+  topService:
+    topService.rows[0] ?? null,
+});
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+      });
+    }
+  }
+);
 export default router;

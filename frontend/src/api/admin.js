@@ -272,3 +272,11 @@ export async function getCustomerAnalytics() {
 
   return response.data;
 }
+export async function getBusinessIntelligence() {
+  const response =
+    await API.get(
+      "/business-intelligence"
+    );
+
+  return response.data;
+}

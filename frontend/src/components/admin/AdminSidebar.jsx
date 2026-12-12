@@ -69,7 +69,12 @@ export default function AdminSidebar() {
         >
           📊 Dashboard
         </NavLink>
-
+<NavLink
+  to="/admin/business-intelligence"
+  style={linkStyle}
+>
+  📈 Business Intelligence
+</NavLink>
         <div style={sectionTitleStyle}>
           Management
         </div>
