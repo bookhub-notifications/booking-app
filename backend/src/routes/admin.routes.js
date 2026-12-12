@@ -410,7 +410,98 @@ router.get("/stats", async (req, res) => {
         WHERE r.status = 'confirmed'
         `
       );
-const couponsUsed =
+const currentRevenue =
+  await pool.query(`
+    SELECT
+      COALESCE(
+        SUM(s.price),
+        0
+      ) AS total
+    FROM reservations r
+    JOIN services s
+      ON s.id = r.listing_id
+    WHERE r.status = 'confirmed'
+      AND r.created_at >=
+      NOW() - INTERVAL '30 days'
+  `);
+
+const previousRevenue =
+  await pool.query(`
+    SELECT
+      COALESCE(
+        SUM(s.price),
+        0
+      ) AS total
+    FROM reservations r
+    JOIN services s
+      ON s.id = r.listing_id
+    WHERE r.status = 'confirmed'
+      AND r.created_at >=
+          NOW() - INTERVAL '60 days'
+      AND r.created_at <
+          NOW() - INTERVAL '30 days'
+  `);
+      const currentRevenueValue =
+  Number(
+    currentRevenue.rows[0].total
+  );
+
+const previousRevenueValue =
+  Number(
+    previousRevenue.rows[0].total
+  );
+
+const revenueGrowth =
+  previousRevenueValue > 0
+    ? (
+        ((currentRevenueValue -
+          previousRevenueValue) /
+          previousRevenueValue) *
+        100
+      ).toFixed(1)
+    : 0;
+  const currentBookings =
+  await pool.query(`
+    SELECT
+      COUNT(*) AS total
+    FROM reservations
+    WHERE status = 'confirmed'
+      AND created_at >=
+          NOW() - INTERVAL '30 days'
+  `);
+
+const previousBookings =
+  await pool.query(`
+    SELECT
+      COUNT(*) AS total
+    FROM reservations
+    WHERE status = 'confirmed'
+      AND created_at >=
+          NOW() - INTERVAL '60 days'
+      AND created_at <
+          NOW() - INTERVAL '30 days'
+  `);
+
+const currentBookingsValue =
+  Number(
+    currentBookings.rows[0].total
+  );
+
+const previousBookingsValue =
+  Number(
+    previousBookings.rows[0].total
+  );
+
+const bookingGrowth =
+  previousBookingsValue > 0
+    ? (
+        ((currentBookingsValue -
+          previousBookingsValue) /
+          previousBookingsValue) *
+        100
+      ).toFixed(1)
+    : 0;
+    const couponsUsed =
   await pool.query(`
     SELECT COUNT(*) AS total
     FROM reservations
@@ -1604,8 +1695,99 @@ router.get(
             ON s.id = r.listing_id
           WHERE r.status = 'confirmed'
         `);
+const currentRevenue =
+  await pool.query(`
+    SELECT
+      COALESCE(
+        SUM(s.price),
+        0
+      ) AS total
+    FROM reservations r
+    JOIN services s
+      ON s.id = r.listing_id
+    WHERE r.status = 'confirmed'
+      AND r.created_at >=
+          NOW() - INTERVAL '30 days'
+  `);
 
-      const bookings =
+const previousRevenue =
+  await pool.query(`
+    SELECT
+      COALESCE(
+        SUM(s.price),
+        0
+      ) AS total
+    FROM reservations r
+    JOIN services s
+      ON s.id = r.listing_id
+    WHERE r.status = 'confirmed'
+      AND r.created_at >=
+          NOW() - INTERVAL '60 days'
+      AND r.created_at <
+          NOW() - INTERVAL '30 days'
+  `);
+
+const currentRevenueValue =
+  Number(
+    currentRevenue.rows[0].total
+  );
+
+const previousRevenueValue =
+  Number(
+    previousRevenue.rows[0].total
+  );
+
+const revenueGrowth =
+  previousRevenueValue > 0
+    ? (
+        ((currentRevenueValue -
+          previousRevenueValue) /
+          previousRevenueValue) *
+        100
+      ).toFixed(1)
+    : 0;
+      const currentBookings =
+  await pool.query(`
+    SELECT
+      COUNT(*) AS total
+    FROM reservations
+    WHERE status = 'confirmed'
+      AND created_at >=
+          NOW() - INTERVAL '30 days'
+  `);
+
+const previousBookings =
+  await pool.query(`
+    SELECT
+      COUNT(*) AS total
+    FROM reservations
+    WHERE status = 'confirmed'
+      AND created_at >=
+          NOW() - INTERVAL '60 days'
+      AND created_at <
+          NOW() - INTERVAL '30 days'
+  `);
+
+const currentBookingsValue =
+  Number(
+    currentBookings.rows[0].total
+  );
+
+const previousBookingsValue =
+  Number(
+    previousBookings.rows[0].total
+  );
+
+const bookingGrowth =
+  previousBookingsValue > 0
+    ? (
+        ((currentBookingsValue -
+          previousBookingsValue) /
+          previousBookingsValue) *
+        100
+      ).toFixed(1)
+    : 0;
+    const bookings =
         await pool.query(`
           SELECT
             COUNT(*) AS total
@@ -1678,13 +1860,24 @@ const topService =
     ORDER BY revenue DESC
     LIMIT 1
   `);
-
+const avgRating =
+  await pool.query(`
+    SELECT
+      COALESCE(
+        ROUND(
+          AVG(rating)::numeric,
+          1
+        ),
+        0
+      ) AS value
+    FROM reviews
+  `);
 res.json({
   success: true,
 
   revenue:
     revenue.rows[0].total,
-
+revenueGrowth,
   bookings:
     bookings.rows[0].total,
 
@@ -1693,7 +1886,8 @@ res.json({
 
   activeProviders:
     activeProviders.rows[0].total,
-
+avgRating:
+  avgRating.rows[0].value,
   topProvider:
     topProvider.rows[0] ?? null,
 
@@ -1702,7 +1896,8 @@ res.json({
 
   topService:
     topService.rows[0] ?? null,
-});
+
+  });
     } catch (error) {
       console.error(error);
 

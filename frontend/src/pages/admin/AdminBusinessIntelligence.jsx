@@ -157,10 +157,122 @@ return (
 >
   {data?.activeProviders ?? 0}
 </p>
-        </div>
-      </div>
+</div>
+</div>
+<h2
+  style={{
+    marginTop: "30px",
+    marginBottom: "15px",
+  }}
+>
+  📈 Growth Metrics
+</h2>
 
-      <div
+<div
+  style={{
+    display: "grid",
+    gridTemplateColumns:
+      "repeat(auto-fit, minmax(220px, 1fr))",
+    gap: "20px",
+    marginBottom: "20px",
+  }}
+>
+  <div style={cardStyle}>
+    <h3>📈 Revenue Growth</h3>
+
+   <p
+  style={{
+    fontSize: "28px",
+    fontWeight: "bold",
+    color:
+      Number(data?.revenueGrowth) > 0
+        ? "#16a34a"
+        : Number(data?.revenueGrowth) < 0
+        ? "#dc2626"
+        : "#6b7280",
+  }}
+>
+  {Number(data?.revenueGrowth) > 0
+    ? "↑ "
+    : Number(data?.revenueGrowth) < 0
+    ? "↓ "
+    : "→ "}
+
+  {Number(data?.revenueGrowth) > 0
+    ? "+"
+    : ""}
+
+  {data?.revenueGrowth ?? 0}%
+</p>
+
+    <small>
+  {Number(data?.revenueGrowth) > 0
+    ? "↑ crescita rispetto al periodo precedente"
+    : Number(data?.revenueGrowth) < 0
+    ? "↓ calo rispetto al periodo precedente"
+    : "→ nessuna variazione rispetto al periodo precedente"}
+</small>
+  </div>
+
+  <div style={cardStyle}>
+    <h3>📅 Booking Growth</h3>
+
+   <p
+  style={{
+    fontSize: "28px",
+    fontWeight: "bold",
+    color:
+      Number(data?.bookingGrowth) > 0
+        ? "#16a34a"
+        : Number(data?.bookingGrowth) < 0
+        ? "#dc2626"
+        : "#6b7280",
+  }}
+>
+  {Number(data?.bookingGrowth) > 0
+    ? "↑ "
+    : Number(data?.bookingGrowth) < 0
+    ? "↓ "
+    : "→ "}
+
+  {Number(data?.bookingGrowth) > 0
+    ? "+"
+    : ""}
+
+  {data?.bookingGrowth ?? 0}%
+</p>
+
+<small>
+  {Number(data?.bookingGrowth) > 0
+    ? "↑ crescita rispetto al periodo precedente"
+    : Number(data?.bookingGrowth) < 0
+    ? "↓ calo rispetto al periodo precedente"
+    : "→ nessuna variazione rispetto al periodo precedente"}
+</small>
+  
+  </div>
+  <div style={cardStyle}>
+  <h3>
+    ⭐ Avg Rating
+  </h3>
+
+  <p
+    style={{
+      fontSize: "28px",
+      fontWeight: "bold",
+      color: "#f59e0b",
+    }}
+  >
+    {data?.avgRating ?? 0}
+  </p>
+
+  <small>
+    recensioni ricevute
+  </small>
+</div>
+  </div>
+    
+     <div
         style={{
           display: "grid",
           gridTemplateColumns:
