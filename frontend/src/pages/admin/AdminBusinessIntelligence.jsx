@@ -273,6 +273,49 @@ return (
 >
   📊 Export Excel
 </button>  
+   {(
+  Number(data?.revenueGrowth) < 0 ||
+  Number(data?.bookingGrowth) < 0
+) && (
+  <div
+    style={{
+      background: "#fef2f2",
+      border: "1px solid #fecaca",
+      color: "#b91c1c",
+      padding: "15px",
+      borderRadius: "8px",
+      marginTop: "20px",
+      marginBottom: "20px",
+    }}
+  >
+    <strong>
+  🔔 KPI Alerts & Notifications
+</strong>
+
+    {Number(data?.revenueGrowth) < 0 && (
+      <div style={{ marginTop: "8px" }}>
+        ⚠️ Revenue Growth:
+        {" "}
+        {Math.abs(
+          Number(data?.revenueGrowth)
+        )}
+        % in meno rispetto al periodo precedente.
+      </div>
+    )}
+
+    {Number(data?.bookingGrowth) < 0 && (
+      <div style={{ marginTop: "8px" }}>
+        ⚠️ Booking Growth:
+        {" "}
+        {Math.abs(
+          Number(data?.bookingGrowth)
+        )}
+        % in meno rispetto al periodo precedente.
+      </div>
+    )}
+  </div>
+)}
+
       <div
         style={{
           display: "grid",
