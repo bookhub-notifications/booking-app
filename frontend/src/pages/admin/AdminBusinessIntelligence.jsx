@@ -18,27 +18,37 @@ import {
 } from "recharts";
 export default function AdminBusinessIntelligence() {
   const [data, setData] =
-    useState(null);
+  useState(null);
+
 const [providers, setProviders] =
   useState([]);
 
 const [customers, setCustomers] =
   useState([]);
-  useEffect(() => {
-    loadData();
-  }, []);
+
+const [period, setPeriod] =
+  useState("30d");
+
+useEffect(() => {
+  loadData();
+}, [period]);
 
   async function loadData() {
   try {
-    const response =
-      await getBusinessIntelligence();
+   const response =
+  await getBusinessIntelligence(
+    period
+  );
 
     const providerData =
-      await getProviderAnalytics();
+  await getProviderAnalytics(
+    period
+  );
 
-    const customerData =
-      await getCustomerAnalytics();
-
+const customerData =
+  await getCustomerAnalytics(
+    period
+  );
     if (response.success) {
       setData(response);
     }
@@ -95,7 +105,44 @@ return (
       <h1>
         📈 Business Intelligence
       </h1>
-
+<div
+  style={{
+    display: "flex",
+    gap: "10px",
+    flexWrap: "wrap",
+    marginTop: "20px",
+    marginBottom: "20px",
+  }}
+>
+  {[
+    ["7d", "📅 7 Days"],
+    ["30d", "📅 30 Days"],
+    ["90d", "📅 90 Days"],
+    ["12m", "📅 12 Months"],
+  ].map(([value, label]) => (
+    <button
+      key={value}
+      onClick={() => setPeriod(value)}
+      style={{
+        padding: "8px 14px",
+        borderRadius: "8px",
+        border: "none",
+        cursor: "pointer",
+        fontWeight: "bold",
+        background:
+          period === value
+            ? "#2563eb"
+            : "#e5e7eb",
+        color:
+          period === value
+            ? "#fff"
+            : "#111827",
+      }}
+    >
+      {label}
+    </button>
+  ))}
+</div>
       <div
         style={{
           display: "grid",

@@ -1557,6 +1557,22 @@ router.get(
   "/provider-analytics",
   async (req, res) => {
     try {
+      const { period = "30d" } =
+  req.query;
+
+let interval = "30 days";
+
+if (period === "7d") {
+  interval = "7 days";
+}
+
+if (period === "90d") {
+  interval = "90 days";
+}
+
+if (period === "12m") {
+  interval = "12 months";
+}
       const result =
         await pool.query(`
           SELECT
@@ -1593,9 +1609,10 @@ router.get(
             ON s.provider_id = p.id
 
           LEFT JOIN reservations r
-            ON r.listing_id = s.id
-            AND r.status = 'confirmed'
-
+  ON r.listing_id = s.id
+  AND r.status = 'confirmed'
+  AND r.created_at >=
+      NOW() - INTERVAL '${interval}'
           LEFT JOIN reviews rv
             ON rv.provider_id = p.id
 
@@ -1625,6 +1642,22 @@ router.get(
   "/customer-analytics",
   async (req, res) => {
     try {
+     const { period = "30d" } =
+  req.query;
+
+let interval = "30 days";
+
+if (period === "7d") {
+  interval = "7 days";
+}
+
+if (period === "90d") {
+  interval = "90 days";
+}
+
+if (period === "12m") {
+  interval = "12 months";
+} 
       const result =
         await pool.query(`
           SELECT
@@ -1651,6 +1684,8 @@ router.get(
           LEFT JOIN reservations r
   ON r.customer_id = u.id
   AND r.status = 'confirmed'
+  AND r.created_at >=
+      NOW() - INTERVAL '${interval}'
 
           LEFT JOIN services s
             ON s.id = r.listing_id
@@ -1683,18 +1718,36 @@ router.get(
   "/business-intelligence",
   async (req, res) => {
     try {
+     const { period = "30d" } =
+  req.query;
+
+let interval = "30 days";
+
+if (period === "7d") {
+  interval = "7 days";
+}
+
+if (period === "90d") {
+  interval = "90 days";
+}
+
+if (period === "12m") {
+  interval = "12 months";
+}
       const revenue =
-        await pool.query(`
-          SELECT
-            COALESCE(
-              SUM(s.price),
-              0
-            ) AS total
-          FROM reservations r
-          JOIN services s
-            ON s.id = r.listing_id
-          WHERE r.status = 'confirmed'
-        `);
+  await pool.query(`
+    SELECT
+      COALESCE(
+        SUM(s.price),
+        0
+      ) AS total
+    FROM reservations r
+    JOIN services s
+      ON s.id = r.listing_id
+    WHERE r.status = 'confirmed'
+      AND r.created_at >=
+          NOW() - INTERVAL '${interval}'
+  `);
 const currentRevenue =
   await pool.query(`
     SELECT
@@ -1787,23 +1840,27 @@ const bookingGrowth =
         100
       ).toFixed(1)
     : 0;
-    const bookings =
-        await pool.query(`
-          SELECT
-            COUNT(*) AS total
-          FROM reservations
-          WHERE status = 'confirmed'
-        `);
+   const bookings =
+  await pool.query(`
+    SELECT
+      COUNT(*) AS total
+    FROM reservations
+    WHERE status = 'confirmed'
+      AND created_at >=
+          NOW() - INTERVAL '${interval}'
+  `);
 
-      const activeCustomers =
-        await pool.query(`
-          SELECT
-            COUNT(
-              DISTINCT customer_id
-            ) AS total
-          FROM reservations
-          WHERE status = 'confirmed'
-        `);
+     const activeCustomers =
+  await pool.query(`
+    SELECT
+      COUNT(
+        DISTINCT customer_id
+      ) AS total
+    FROM reservations
+    WHERE status = 'confirmed'
+      AND created_at >=
+          NOW() - INTERVAL '${interval}'
+  `);
 
      const activeProviders =
   await pool.query(`
@@ -1813,8 +1870,9 @@ const bookingGrowth =
       ) AS total
     FROM reservations
     WHERE status = 'confirmed'
+      AND created_at >=
+          NOW() - INTERVAL '${interval}'
   `);
-
 const topProvider =
   await pool.query(`
     SELECT
@@ -1826,6 +1884,8 @@ const topProvider =
     JOIN reservations r
       ON r.listing_id = s.id
     WHERE r.status = 'confirmed'
+      AND r.created_at >=
+          NOW() - INTERVAL '${interval}'
     GROUP BY p.id, p.name
     ORDER BY revenue DESC
     LIMIT 1
@@ -1842,6 +1902,8 @@ const topCustomer =
     JOIN services s
       ON s.id = r.listing_id
     WHERE r.status = 'confirmed'
+      AND r.created_at >=
+          NOW() - INTERVAL '${interval}'
     GROUP BY u.id, u.email
     ORDER BY spent DESC
     LIMIT 1
@@ -1856,6 +1918,8 @@ const topService =
     JOIN reservations r
       ON r.listing_id = s.id
     WHERE r.status = 'confirmed'
+      AND r.created_at >=
+          NOW() - INTERVAL '${interval}'
     GROUP BY s.id, s.title
     ORDER BY revenue DESC
     LIMIT 1

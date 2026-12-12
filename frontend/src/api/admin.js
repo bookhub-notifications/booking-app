@@ -256,26 +256,32 @@ export async function getCouponCampaigns() {
 
   return response.data;
 }
-export async function getProviderAnalytics() {
+export async function getProviderAnalytics(
+  period = "30d"
+) {
   const response =
     await API.get(
-      "/provider-analytics"
+      `/provider-analytics?period=${period}`
     );
 
   return response.data;
 }
-export async function getCustomerAnalytics() {
+export async function getCustomerAnalytics(
+  period = "30d"
+) {
   const response =
     await API.get(
-      "/customer-analytics"
+      `/customer-analytics?period=${period}`
     );
 
   return response.data;
 }
-export async function getBusinessIntelligence() {
+export async function getBusinessIntelligence(
+  period = "30d"
+) {
   const response =
     await API.get(
-      "/business-intelligence"
+      `/business-intelligence?period=${period}`
     );
 
   return response.data;
