@@ -1872,12 +1872,50 @@ const avgRating =
       ) AS value
     FROM reviews
   `);
-res.json({
+const couponsUsed =
+  await pool.query(`
+    SELECT
+      COUNT(*) AS total
+    FROM reservations
+    WHERE coupon_code IS NOT NULL
+  `);
+
+const totalEmailsSent =
+  await pool.query(`
+    SELECT
+      COALESCE(
+        SUM(recipients_count),
+        0
+      ) AS total
+    FROM coupon_campaigns
+  `);
+  const couponConversion =
+  Number(
+    totalEmailsSent.rows[0].total
+  ) > 0
+    ? (
+        (Number(
+          couponsUsed.rows[0].total
+        ) /
+          Number(
+            totalEmailsSent.rows[0]
+              .total
+          )) *
+        100
+      ).toFixed(2)
+    : 0;
+  res.json({
   success: true,
 
   revenue:
     revenue.rows[0].total,
-revenueGrowth,
+
+  revenueGrowth,
+
+  bookingGrowth,
+
+  couponConversion,
+
   bookings:
     bookings.rows[0].total,
 
@@ -1886,8 +1924,10 @@ revenueGrowth,
 
   activeProviders:
     activeProviders.rows[0].total,
-avgRating:
-  avgRating.rows[0].value,
+
+  avgRating:
+    avgRating.rows[0].value,
+
   topProvider:
     topProvider.rows[0] ?? null,
 
@@ -1896,8 +1936,7 @@ avgRating:
 
   topService:
     topService.rows[0] ?? null,
-
-  });
+});
     } catch (error) {
       console.error(error);
 

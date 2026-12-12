@@ -171,8 +171,8 @@ return (
 <div
   style={{
     display: "grid",
-    gridTemplateColumns:
-      "repeat(auto-fit, minmax(220px, 1fr))",
+   gridTemplateColumns:
+  "repeat(auto-fit, minmax(180px, 1fr))",
     gap: "20px",
     marginBottom: "20px",
   }}
@@ -271,7 +271,25 @@ return (
   </small>
 </div>
   </div>
-    
+    <div style={cardStyle}>
+  <h3>
+    🎟 Coupon Conversion
+  </h3>
+
+  <p
+    style={{
+      fontSize: "28px",
+      fontWeight: "bold",
+      color: "#f97316",
+    }}
+  >
+    {data?.couponConversion ?? 0}%
+  </p>
+
+  <small>
+    coupon → prenotazioni
+  </small>
+</div>
      <div
         style={{
           display: "grid",
