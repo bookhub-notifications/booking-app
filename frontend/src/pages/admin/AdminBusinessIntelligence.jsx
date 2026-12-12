@@ -16,6 +16,8 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
+import * as XLSX from "xlsx";
+
 export default function AdminBusinessIntelligence() {
   const [data, setData] =
   useState(null);
@@ -100,7 +102,107 @@ const cardStyle = {
   border: "1px solid #ddd",
 };
 
+function exportCsv() {
+  if (!data) return;
+
+  const rows = [
+  ["Period", period],
+  [],
+  ["Metric", "Value"],
+    ["Revenue", data.revenue ?? 0],
+    ["Bookings", data.bookings ?? 0],
+    ["Active Customers", data.activeCustomers ?? 0],
+    ["Active Providers", data.activeProviders ?? 0],
+    ["Revenue Growth", data.revenueGrowth ?? 0],
+    ["Booking Growth", data.bookingGrowth ?? 0],
+    ["Avg Rating", data.avgRating ?? 0],
+    ["Coupon Conversion", data.couponConversion ?? 0],
+  ];
+
+  const csvContent =
+    rows.map(row => row.join(","))
+        .join("\n");
+
+  const blob = new Blob(
+    [csvContent],
+    {
+      type:
+        "text/csv;charset=utf-8;",
+    }
+  );
+
+  const url =
+    URL.createObjectURL(blob);
+
+  const link =
+    document.createElement("a");
+
+  link.href = url;
+
+  link.download =
+    `business-intelligence-${period}.csv`;
+
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+function exportExcel() {
+  if (!data) return;
+
+  const rows = [
+    {
+      Metric: "Revenue",
+      Value: data.revenue ?? 0,
+    },
+    {
+      Metric: "Bookings",
+      Value: data.bookings ?? 0,
+    },
+    {
+      Metric: "Active Customers",
+      Value: data.activeCustomers ?? 0,
+    },
+    {
+      Metric: "Active Providers",
+      Value: data.activeProviders ?? 0,
+    },
+    {
+      Metric: "Revenue Growth",
+      Value: data.revenueGrowth ?? 0,
+    },
+    {
+      Metric: "Booking Growth",
+      Value: data.bookingGrowth ?? 0,
+    },
+    {
+      Metric: "Avg Rating",
+      Value: data.avgRating ?? 0,
+    },
+    {
+      Metric: "Coupon Conversion",
+      Value: data.couponConversion ?? 0,
+    },
+  ];
+
+  const worksheet =
+    XLSX.utils.json_to_sheet(rows);
+
+  const workbook =
+    XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,
+    worksheet,
+    "Business Intelligence"
+  );
+
+  XLSX.writeFile(
+    workbook,
+    `business-intelligence-${period}.xlsx`
+  );
+}
 return (
+
     <AdminLayout>
       <h1>
         📈 Business Intelligence
@@ -143,6 +245,34 @@ return (
     </button>
   ))}
 </div>
+      <button
+  onClick={exportCsv}
+  style={{
+    padding: "8px 14px",
+    borderRadius: "8px",
+    border: "none",
+    cursor: "pointer",
+    fontWeight: "bold",
+    background: "#16a34a",
+    color: "#fff",
+  }}
+>
+  📄 Export CSV
+</button>
+    <button
+  onClick={exportExcel}
+  style={{
+    padding: "8px 14px",
+    borderRadius: "8px",
+    border: "none",
+    cursor: "pointer",
+    fontWeight: "bold",
+    background: "#2563eb",
+    color: "#fff",
+  }}
+>
+  📊 Export Excel
+</button>  
       <div
         style={{
           display: "grid",
