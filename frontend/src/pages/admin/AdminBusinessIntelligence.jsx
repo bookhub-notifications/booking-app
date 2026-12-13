@@ -11,6 +11,8 @@ import {
   ResponsiveContainer,
   BarChart,
   Bar,
+  LineChart,
+  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -412,21 +414,29 @@ return (
         : "#6b7280",
   }}
 >
-  {Number(data?.revenueGrowth) > 0
-    ? "↑ "
-    : Number(data?.revenueGrowth) < 0
-    ? "↓ "
-    : "→ "}
+  {data?.revenueGrowth === "new" ? (
+  "🆕 Nuovo"
+) : (
+  <>
+    {Number(data?.revenueGrowth) > 0
+      ? "↑ "
+      : Number(data?.revenueGrowth) < 0
+      ? "↓ "
+      : "→ "}
 
-  {Number(data?.revenueGrowth) > 0
-    ? "+"
-    : ""}
+    {Number(data?.revenueGrowth) > 0
+      ? "+"
+      : ""}
 
-  {data?.revenueGrowth ?? 0}%
+    {data?.revenueGrowth ?? 0}%
+  </>
+)}
 </p>
 
     <small>
-  {Number(data?.revenueGrowth) > 0
+  {data?.revenueGrowth === "new"
+    ? "Primo periodo disponibile per il confronto"
+    : Number(data?.revenueGrowth) > 0
     ? "↑ crescita rispetto al periodo precedente"
     : Number(data?.revenueGrowth) < 0
     ? "↓ calo rispetto al periodo precedente"
@@ -449,21 +459,29 @@ return (
         : "#6b7280",
   }}
 >
-  {Number(data?.bookingGrowth) > 0
-    ? "↑ "
-    : Number(data?.bookingGrowth) < 0
-    ? "↓ "
-    : "→ "}
+ {data?.bookingGrowth === "new" ? (
+  "🆕 Nuovo"
+) : (
+  <>
+    {Number(data?.bookingGrowth) > 0
+      ? "↑ "
+      : Number(data?.bookingGrowth) < 0
+      ? "↓ "
+      : "→ "}
 
-  {Number(data?.bookingGrowth) > 0
-    ? "+"
-    : ""}
+    {Number(data?.bookingGrowth) > 0
+      ? "+"
+      : ""}
 
-  {data?.bookingGrowth ?? 0}%
+    {data?.bookingGrowth ?? 0}%
+  </>
+)}
 </p>
 
 <small>
-  {Number(data?.bookingGrowth) > 0
+  {data?.bookingGrowth === "new"
+    ? "Primo periodo disponibile per il confronto"
+    : Number(data?.bookingGrowth) > 0
     ? "↑ crescita rispetto al periodo precedente"
     : Number(data?.bookingGrowth) < 0
     ? "↓ calo rispetto al periodo precedente"
@@ -612,38 +630,73 @@ return (
         </div>
 
         <div style={cardStyle}>
-          <h3>
-            👥 Spending by Customer
-          </h3>
+  <h3>
+    👥 Spending by Customer
+  </h3>
 
-          <ResponsiveContainer
-            width="100%"
-            height={300}
-          >
-            <BarChart
-              data={customersWithSpending}
-            >
-              <CartesianGrid
-                strokeDasharray="3 3"
-              />
+  <ResponsiveContainer
+  width="100%"
+  height={300}
+>
+  <BarChart data={customersWithSpending}>
+    <CartesianGrid strokeDasharray="3 3" />
 
-              <XAxis
-                dataKey="email"
-              />
+   <XAxis
+  dataKey="email"
+  tick={{ fontSize: 12 }}
+/>
 
-              <YAxis />
+    <YAxis />
 
-              <Tooltip />
+    <Tooltip />
 
-              <Bar
-                dataKey="spent"
-                fill="#2563eb"
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
+    <Bar
+      dataKey="spent"
+      fill="#3b82f6"
+    />
+  </BarChart>
+</ResponsiveContainer>
+</div>
+</div>
 
-    </AdminLayout>
-  );
+<div
+  style={{
+    marginTop: "20px",
+  }}
+>
+  <div style={cardStyle}>
+    <h3>
+      📈 Revenue Trend
+    </h3>
+
+    <ResponsiveContainer
+      width="100%"
+      height={300}
+    >
+      <LineChart
+        data={data?.revenueTrend ?? []}
+      >
+        <CartesianGrid
+          strokeDasharray="3 3"
+        />
+
+        <XAxis dataKey="day" />
+
+        <YAxis />
+
+        <Tooltip />
+
+        <Line
+          type="monotone"
+          dataKey="revenue"
+          stroke="#16a34a"
+          strokeWidth={3}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  </div>
+</div>
+
+</AdminLayout>
+);
 }

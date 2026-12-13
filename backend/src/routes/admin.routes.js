@@ -1790,6 +1790,15 @@ const previousRevenueValue =
     previousRevenue.rows[0].total
   );
 
+console.log(
+  "Current Revenue:",
+  currentRevenueValue
+);
+
+console.log(
+  "Previous Revenue:",
+  previousRevenueValue
+);
 const revenueGrowth =
   previousRevenueValue > 0
     ? (
@@ -1798,6 +1807,8 @@ const revenueGrowth =
           previousRevenueValue) *
         100
       ).toFixed(1)
+    : currentRevenueValue > 0
+    ? "new"
     : 0;
       const currentBookings =
   await pool.query(`
@@ -1831,6 +1842,15 @@ const previousBookingsValue =
     previousBookings.rows[0].total
   );
 
+console.log(
+  "Current Bookings:",
+  currentBookingsValue
+);
+
+console.log(
+  "Previous Bookings:",
+  previousBookingsValue
+);
 const bookingGrowth =
   previousBookingsValue > 0
     ? (
@@ -1839,6 +1859,8 @@ const bookingGrowth =
           previousBookingsValue) *
         100
       ).toFixed(1)
+    : currentBookingsValue > 0
+    ? "new"
     : 0;
    const bookings =
   await pool.query(`
@@ -1968,12 +1990,69 @@ const totalEmailsSent =
         100
       ).toFixed(2)
     : 0;
-  res.json({
+  const revenueTrend =
+  period === "12m"
+    ? await pool.query(`
+        SELECT
+          TO_CHAR(
+            DATE_TRUNC('month', r.created_at),
+            'Mon'
+          ) AS day,
+
+          COALESCE(
+            SUM(s.price),
+            0
+          ) AS revenue
+
+        FROM reservations r
+
+        JOIN services s
+          ON s.id = r.listing_id
+
+        WHERE r.status = 'confirmed'
+          AND r.created_at >=
+              NOW() - INTERVAL '${interval}'
+
+        GROUP BY
+          DATE_TRUNC('month', r.created_at)
+
+        ORDER BY
+          DATE_TRUNC('month', r.created_at)
+      `)
+    : await pool.query(`
+        SELECT
+          TO_CHAR(
+            DATE_TRUNC('day', r.created_at),
+            'DD/MM'
+          ) AS day,
+
+          COALESCE(
+            SUM(s.price),
+            0
+          ) AS revenue
+
+        FROM reservations r
+
+        JOIN services s
+          ON s.id = r.listing_id
+
+        WHERE r.status = 'confirmed'
+          AND r.created_at >=
+              NOW() - INTERVAL '${interval}'
+
+        GROUP BY
+          DATE_TRUNC('day', r.created_at)
+
+        ORDER BY
+          DATE_TRUNC('day', r.created_at)
+      `);
+    res.json({
   success: true,
 
   revenue:
     revenue.rows[0].total,
-
+revenueTrend:
+  revenueTrend.rows,
   revenueGrowth,
 
   bookingGrowth,
