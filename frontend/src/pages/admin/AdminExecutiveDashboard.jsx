@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "../../components/admin/AdminLayout";
-import { getBusinessIntelligence } from "../../api/admin";
+import {
+  getBusinessIntelligence,
+  getProviderAnalytics,
+} from "../../api/admin";
 import {
   ResponsiveContainer,
   LineChart,
@@ -12,21 +15,31 @@ import {
 } from "recharts";
 export default function AdminExecutiveDashboard() {
   const [data, setData] = useState(null);
+const [providers, setProviders] = useState([]);
 
   useEffect(() => {
     loadData();
   }, []);
 
   async function loadData() {
-    try {
-      const response =
-        await getBusinessIntelligence();
+  try {
+    const response =
+      await getBusinessIntelligence();
 
-      setData(response);
-    } catch (error) {
-      console.error(error);
+    const providerData =
+      await getProviderAnalytics();
+
+    setData(response);
+
+    if (providerData.success) {
+      setProviders(
+        providerData.providers
+      );
     }
+  } catch (error) {
+    console.error(error);
   }
+}
 
   const cardStyle = {
     background: "#fff",
@@ -34,7 +47,17 @@ export default function AdminExecutiveDashboard() {
     borderRadius: "8px",
     padding: "20px",
   };
-
+const topProviders = providers
+  .filter(
+    (provider) =>
+      Number(provider.revenue) > 0
+  )
+  .sort(
+    (a, b) =>
+      Number(b.revenue) -
+      Number(a.revenue)
+  )
+  .slice(0, 5);
   return (
     <AdminLayout>
       <h1
@@ -347,6 +370,49 @@ export default function AdminExecutiveDashboard() {
   €{data?.topService?.revenue ?? 0}
 </strong>
   </div>
+</div>
+<div
+  style={{
+    ...cardStyle,
+    marginTop: "20px",
+  }}
+>
+  <h3>🏆 Providers Ranking</h3>
+
+  {topProviders.length === 0 ? (
+    <p>Nessun dato disponibile</p>
+  ) : (
+    topProviders.map((provider, index) => (
+      <div
+        key={provider.id}
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          padding: "10px 0",
+          borderBottom: "1px solid #eee",
+        }}
+      >
+      <span>
+  {index === 0
+    ? "🥇"
+    : index === 1
+    ? "🥈"
+    : index === 2
+    ? "🥉"
+    : `#${index + 1}`}
+
+  {" "}
+  {provider.name}
+
+  {" "}
+  ({provider.bookings} booking)
+</span>  
+ <strong>
+ €{Number(provider.revenue).toFixed(2)}
+  </strong>
+  </div>
+  ))
+  )}
 </div>
 </AdminLayout>
  );
