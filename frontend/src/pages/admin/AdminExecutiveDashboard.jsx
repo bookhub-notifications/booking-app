@@ -3,6 +3,7 @@ import AdminLayout from "../../components/admin/AdminLayout";
 import {
   getBusinessIntelligence,
   getProviderAnalytics,
+  getCustomerAnalytics,
 } from "../../api/admin";
 import {
   ResponsiveContainer,
@@ -16,7 +17,8 @@ import {
 export default function AdminExecutiveDashboard() {
   const [data, setData] = useState(null);
 const [providers, setProviders] = useState([]);
-
+const [customers, setCustomers] =
+  useState([]);
   useEffect(() => {
     loadData();
   }, []);
@@ -29,6 +31,9 @@ const [providers, setProviders] = useState([]);
     const providerData =
       await getProviderAnalytics();
 
+    const customerData =
+      await getCustomerAnalytics();
+
     setData(response);
 
     if (providerData.success) {
@@ -36,11 +41,16 @@ const [providers, setProviders] = useState([]);
         providerData.providers
       );
     }
+
+    if (customerData.success) {
+      setCustomers(
+        customerData.customers
+      );
+    }
   } catch (error) {
     console.error(error);
   }
 }
-
   const cardStyle = {
     background: "#fff",
     border: "1px solid #ddd",
@@ -58,6 +68,18 @@ const topProviders = providers
       Number(a.revenue)
   )
   .slice(0, 5);
+  const topCustomers = customers
+  .filter(
+    (customer) =>
+      Number(customer.spent) > 0
+  )
+  .sort(
+    (a, b) =>
+      Number(b.spent) -
+      Number(a.spent)
+  )
+  .slice(0, 5);
+
   return (
     <AdminLayout>
       <h1
@@ -160,7 +182,22 @@ const topProviders = providers
             {data?.bookings ?? 0}
           </p>
         </div>
+<div style={cardStyle}>
+  <h3>💵 Avg Booking Value</h3>
 
+  <p
+    style={{
+      fontSize: "32px",
+      fontWeight: "bold",
+    }}
+  >
+    €
+    {(
+      Number(data?.revenue ?? 0) /
+      Number(data?.bookings || 1)
+    ).toFixed(2)}
+  </p>
+</div>
         <div style={cardStyle}>
           <h3>👥 Customers</h3>
 
@@ -373,46 +410,108 @@ const topProviders = providers
 </div>
 <div
   style={{
-    ...cardStyle,
+    display: "grid",
+    gridTemplateColumns:
+      "repeat(auto-fit, minmax(450px, 1fr))",
+    gap: "20px",
     marginTop: "20px",
   }}
 >
+  <div style={cardStyle}>
   <h3>🏆 Providers Ranking</h3>
 
+  <small
+    style={{
+      color: "#6b7280",
+      display: "block",
+      marginBottom: "10px",
+    }}
+  >
+    Top 5 provider per ricavi
+  </small>
+
   {topProviders.length === 0 ? (
-    <p>Nessun dato disponibile</p>
-  ) : (
-    topProviders.map((provider, index) => (
-      <div
-        key={provider.id}
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          padding: "10px 0",
-          borderBottom: "1px solid #eee",
-        }}
-      >
-      <span>
-  {index === 0
-    ? "🥇"
-    : index === 1
-    ? "🥈"
-    : index === 2
-    ? "🥉"
-    : `#${index + 1}`}
+      <p>Nessun dato disponibile</p>
+    ) : (
+      topProviders.map((provider, index) => (
+        <div
+          key={provider.id}
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            padding: "10px 0",
+            borderBottom: "1px solid #eee",
+          }}
+        >
+          <span>
+            {index === 0
+              ? "🥇"
+              : index === 1
+              ? "🥈"
+              : index === 2
+              ? "🥉"
+              : `#${index + 1}`}
+            {" "}
+            {provider.name}
+            {" "}
+            ({provider.bookings} booking)
+          </span>
 
-  {" "}
-  {provider.name}
-
-  {" "}
-  ({provider.bookings} booking)
-</span>  
- <strong>
- €{Number(provider.revenue).toFixed(2)}
-  </strong>
+          <strong>
+            €{Number(provider.revenue).toFixed(2)}
+          </strong>
+        </div>
+      ))
+    )}
   </div>
-  ))
-  )}
+
+  <div style={cardStyle}>
+  <h3>👑 Customers Ranking</h3>
+
+  <small
+    style={{
+      color: "#6b7280",
+      display: "block",
+      marginBottom: "10px",
+    }}
+  >
+    Top 5 clienti per spesa
+  </small>
+
+  {topCustomers.length === 0 ? (
+      <p>Nessun dato disponibile</p>
+    ) : (
+      topCustomers.map((customer, index) => (
+        <div
+          key={customer.id}
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            padding: "10px 0",
+            borderBottom: "1px solid #eee",
+          }}
+        >
+          <span>
+            {index === 0
+              ? "🥇"
+              : index === 1
+              ? "🥈"
+              : index === 2
+              ? "🥉"
+              : `#${index + 1}`}
+            {" "}
+            {customer.email}
+            {" "}
+            ({customer.bookings} booking)
+          </span>
+
+          <strong>
+            €{Number(customer.spent).toFixed(2)}
+          </strong>
+        </div>
+      ))
+    )}
+  </div>
 </div>
 </AdminLayout>
  );
