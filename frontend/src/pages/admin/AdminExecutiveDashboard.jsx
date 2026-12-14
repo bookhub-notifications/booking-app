@@ -68,6 +68,8 @@ const topProviders = providers
       Number(a.revenue)
   )
   .slice(0, 5);
+ const forecastRevenue =
+  Number(data?.revenue ?? 0);
   const topCustomers = customers
   .filter(
     (customer) =>
@@ -163,10 +165,10 @@ const topProviders = providers
               fontWeight: "bold",
             }}
           >
-            €
-            {Number(
-              data?.revenue ?? 0
-            ).toFixed(2)}
+           €
+{Number(
+  data?.revenue ?? 0
+).toFixed(2)}
           </p>
         </div>
 
@@ -208,10 +210,8 @@ const topProviders = providers
       color: "#16a34a",
     }}
   >
-    €
-    {Number(
-      data?.revenue ?? 0
-    ).toFixed(2)}
+   €
+{forecastRevenue.toFixed(2)}
   </p>
 
   <small
@@ -219,7 +219,7 @@ const topProviders = providers
       color: "#666",
     }}
   >
-    Stima basata sul trend corrente
+    Proiezione sui prossimi 30 giorni
   </small>
 </div>   
         <div style={cardStyle}>
