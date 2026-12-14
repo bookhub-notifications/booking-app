@@ -198,6 +198,30 @@ const topProviders = providers
     ).toFixed(2)}
   </p>
 </div>
+     <div style={cardStyle}>
+  <h3>📈 Revenue Forecast</h3>
+
+  <p
+    style={{
+      fontSize: "32px",
+      fontWeight: "bold",
+      color: "#16a34a",
+    }}
+  >
+    €
+    {Number(
+      data?.revenue ?? 0
+    ).toFixed(2)}
+  </p>
+
+  <small
+    style={{
+      color: "#666",
+    }}
+  >
+    Stima basata sul trend corrente
+  </small>
+</div>   
         <div style={cardStyle}>
           <h3>👥 Customers</h3>
 
