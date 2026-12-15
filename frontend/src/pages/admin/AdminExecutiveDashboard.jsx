@@ -35,7 +35,10 @@ const [customers, setCustomers] =
       await getCustomerAnalytics();
 
     setData(response);
-
+console.log(
+  "TOP SERVICES:",
+  response.topServices
+);
     if (providerData.success) {
       setProviders(
         providerData.providers
