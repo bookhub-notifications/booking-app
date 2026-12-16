@@ -84,7 +84,12 @@ export default function AdminSidebar() {
         <div style={sectionTitleStyle}>
           Management
         </div>
-
+<NavLink
+  to="/admin/service-analytics"
+  style={linkStyle}
+>
+  🛠️ Services Analytics
+</NavLink>
         <NavLink
           to="/admin/users"
           style={linkStyle}

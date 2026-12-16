@@ -286,3 +286,13 @@ export async function getBusinessIntelligence(
 
   return response.data;
 }
+export async function getServiceAnalytics(
+  period = "30d"
+) {
+  const response =
+    await API.get(
+      `/service-analytics?period=${period}`
+    );
+
+  return response.data;
+}

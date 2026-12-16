@@ -1715,6 +1715,87 @@ console.log(result.rows);
   }
 );
 router.get(
+  "/service-analytics",
+  async (req, res) => {
+    try {
+      const topServices =
+        await pool.query(`
+          SELECT
+            s.id,
+            s.title,
+
+            COUNT(r.id) AS bookings,
+
+            COALESCE(
+              SUM(s.price),
+              0
+            ) AS revenue
+
+          FROM services s
+
+          LEFT JOIN reservations r
+            ON r.listing_id = s.id
+            AND r.status = 'confirmed'
+
+          GROUP BY
+            s.id,
+            s.title
+
+          ORDER BY
+            bookings DESC
+        `);
+
+      const totalServices =
+        await pool.query(`
+          SELECT COUNT(*) AS total
+          FROM services
+        `);
+
+      const totalBookings =
+        await pool.query(`
+          SELECT COUNT(*) AS total
+          FROM reservations
+          WHERE status = 'confirmed'
+        `);
+
+      const totalRevenue =
+        await pool.query(`
+          SELECT
+            COALESCE(
+              SUM(s.price),
+              0
+            ) AS revenue
+          FROM reservations r
+          JOIN services s
+            ON s.id = r.listing_id
+          WHERE r.status = 'confirmed'
+        `);
+
+      res.json({
+        success: true,
+
+        totalServices:
+          totalServices.rows[0].total,
+
+        totalBookings:
+          totalBookings.rows[0].total,
+
+        totalRevenue:
+          totalRevenue.rows[0].revenue,
+
+        topServices:
+          topServices.rows,
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+      });
+    }
+  }
+);
+router.get(
   "/business-intelligence",
   async (req, res) => {
     try {
