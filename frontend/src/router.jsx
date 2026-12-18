@@ -4,7 +4,7 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
-
+import { lazy, Suspense } from "react";
 // ADMIN
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ProvidersPending from "./pages/admin/ProvidersPending";
@@ -18,10 +18,15 @@ import AdminCouponStats from "./pages/admin/AdminCouponStats";
 import AdminCouponCampaigns from "./pages/admin/AdminCouponCampaigns";
 import AdminProviderAnalytics from "./pages/admin/AdminProviderAnalytics";
 import AdminCustomerAnalytics from "./pages/admin/AdminCustomerAnalytics";
-import AdminBusinessIntelligence from "./pages/admin/AdminBusinessIntelligence";
+const AdminBusinessIntelligence = lazy(
+  () => import("./pages/admin/AdminBusinessIntelligence")
+);
 import AdminExecutiveDashboard from "./pages/admin/AdminExecutiveDashboard";
 import AdminServiceAnalytics from "./pages/admin/AdminServiceAnalytics";
-import AdminGrowthAnalytics from "./pages/admin/AdminGrowthAnalytics";
+const AdminGrowthAnalytics = lazy(
+  () => import("./pages/admin/AdminGrowthAnalytics")
+);
+
 // PROVIDER
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
 import ProviderSetup from "./pages/provider/ProviderSetup";
@@ -227,7 +232,13 @@ export default function App() {
   path="/admin/business-intelligence"
   element={
     <ProtectedRoute role="admin">
-      <AdminBusinessIntelligence />
+      <Suspense
+        fallback={
+          <p>Caricamento Business Intelligence...</p>
+        }
+      >
+        <AdminBusinessIntelligence />
+      </Suspense>
     </ProtectedRoute>
   }
 />
@@ -251,7 +262,9 @@ export default function App() {
   path="/admin/growth-analytics"
   element={
     <ProtectedRoute role="admin">
-      <AdminGrowthAnalytics />
+      <Suspense fallback={<p>Caricamento Growth Analytics...</p>}>
+        <AdminGrowthAnalytics />
+      </Suspense>
     </ProtectedRoute>
   }
 />
