@@ -1795,6 +1795,376 @@ router.get(
     }
   }
 );
+/*
+=====================================
+GROWTH ANALYTICS
+=====================================
+*/
+router.get(
+  "/growth-analytics",
+  async (req, res) => {
+    try {
+      const { period = "30d" } = req.query;
+
+      const periods = {
+        "7d": "7 days",
+        "30d": "30 days",
+        "90d": "90 days",
+        "12m": "12 months",
+      };
+
+      const interval = periods[period];
+
+      if (!interval) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid period",
+        });
+      }
+
+      // Revenue e prenotazioni
+      const reservations = await pool.query(
+        `
+        SELECT
+          COALESCE(
+            SUM(s.price) FILTER (
+              WHERE r.created_at >=
+                NOW() - $1::interval
+            ),
+            0
+          ) AS current_revenue,
+
+          COALESCE(
+            SUM(s.price) FILTER (
+              WHERE r.created_at <
+                NOW() - $1::interval
+            ),
+            0
+          ) AS previous_revenue,
+
+          COUNT(*) FILTER (
+            WHERE r.created_at >=
+              NOW() - $1::interval
+          ) AS current_bookings,
+
+          COUNT(*) FILTER (
+            WHERE r.created_at <
+              NOW() - $1::interval
+          ) AS previous_bookings
+
+        FROM reservations r
+
+        JOIN services s
+          ON s.id = r.listing_id
+
+        WHERE r.status = 'confirmed'
+          AND r.created_at >=
+            NOW() - ($1::interval * 2)
+          AND r.created_at < NOW()
+        `,
+        [interval]
+      );
+
+      // Nuovi clienti
+      const customers = await pool.query(
+        `
+        SELECT
+          COUNT(*) FILTER (
+            WHERE created_at >=
+              NOW() - $1::interval
+          ) AS current,
+
+          COUNT(*) FILTER (
+            WHERE created_at <
+              NOW() - $1::interval
+          ) AS previous
+
+        FROM users
+
+        WHERE role = 'customer'
+          AND created_at >=
+            NOW() - ($1::interval * 2)
+          AND created_at < NOW()
+        `,
+        [interval]
+      );
+
+      // Nuovi provider
+      const providers = await pool.query(
+        `
+        SELECT
+          COUNT(*) FILTER (
+            WHERE created_at >=
+              NOW() - $1::interval
+          ) AS current,
+
+          COUNT(*) FILTER (
+            WHERE created_at <
+              NOW() - $1::interval
+          ) AS previous
+
+        FROM providers
+
+        WHERE created_at >=
+          NOW() - ($1::interval * 2)
+          AND created_at < NOW()
+        `,
+        [interval]
+      );
+
+      // Calcolo della crescita percentuale
+      const calculateGrowth = (
+        current,
+        previous
+      ) => {
+        if (previous === 0) {
+          return current > 0 ? "new" : 0;
+        }
+
+        return Number(
+          (
+            ((current - previous) / previous) *
+            100
+          ).toFixed(1)
+        );
+      };
+
+      const buildMetric = (
+        current,
+        previous
+      ) => {
+        current = Number(current);
+        previous = Number(previous);
+
+        return {
+          current,
+          previous,
+          growth: calculateGrowth(
+            current,
+            previous
+          ),
+        };
+      };
+
+      const reservationData =
+        reservations.rows[0];
+
+      const customerData =
+        customers.rows[0];
+
+      const providerData =
+        providers.rows[0];
+// =====================================
+// REVENUE & BOOKING TREND
+// =====================================
+
+const bucketUnit =
+  period === "12m" ? "month" : "day";
+
+const bucketStep =
+  period === "12m" ? "1 month" : "1 day";
+
+const revenueBookingResult =
+  await pool.query(
+    `
+    WITH buckets AS (
+      SELECT
+        generate_series(
+          DATE_TRUNC(
+            $1::text,
+            NOW() - $3::interval
+          ),
+          DATE_TRUNC(
+            $1::text,
+            NOW()
+          ),
+          $2::interval
+        ) AS bucket
+    )
+
+    SELECT
+      TO_CHAR(
+        b.bucket,
+        CASE
+          WHEN $1::text = 'month'
+            THEN 'MM/YYYY'
+          ELSE 'DD/MM'
+        END
+      ) AS day,
+
+      COALESCE(
+        SUM(s.price),
+        0
+      ) AS revenue,
+
+      COUNT(s.id) AS bookings
+
+    FROM buckets b
+
+    LEFT JOIN reservations r
+      ON DATE_TRUNC(
+        $1::text,
+        r.created_at
+      ) = b.bucket
+      AND r.status = 'confirmed'
+      AND r.created_at >=
+        NOW() - $3::interval
+      AND r.created_at < NOW()
+
+    LEFT JOIN services s
+      ON s.id = r.listing_id
+
+    GROUP BY b.bucket
+
+    ORDER BY b.bucket
+    `,
+    [bucketUnit, bucketStep, interval]
+  );
+
+const revenueBookingTrend =
+  revenueBookingResult.rows.map(
+    (row) => ({
+      day: row.day,
+      revenue: Number(row.revenue),
+      bookings: Number(row.bookings),
+    })
+  );
+  // =====================================
+// CUSTOMER & PROVIDER TREND
+// =====================================
+
+const customerProviderResult =
+  await pool.query(
+    `
+    WITH buckets AS (
+      SELECT
+        generate_series(
+          DATE_TRUNC(
+            $1::text,
+            LOCALTIMESTAMP - $3::interval
+          ),
+          DATE_TRUNC(
+            $1::text,
+            LOCALTIMESTAMP
+          ),
+          $2::interval
+        ) AS bucket
+    ),
+
+    customer_counts AS (
+      SELECT
+        DATE_TRUNC(
+          $1::text,
+          created_at
+        ) AS bucket,
+        COUNT(*) AS customers
+
+      FROM users
+
+      WHERE role = 'customer'
+        AND created_at >=
+          NOW() - $3::interval
+        AND created_at < NOW()
+
+      GROUP BY 1
+    ),
+
+    provider_counts AS (
+      SELECT
+        DATE_TRUNC(
+          $1::text,
+          created_at
+        ) AS bucket,
+        COUNT(*) AS providers
+
+      FROM providers
+
+      WHERE created_at >=
+        NOW() - $3::interval
+        AND created_at < NOW()
+
+      GROUP BY 1
+    )
+
+    SELECT
+      TO_CHAR(
+        b.bucket,
+        CASE
+          WHEN $1::text = 'month'
+            THEN 'MM/YYYY'
+          ELSE 'DD/MM'
+        END
+      ) AS day,
+
+      COALESCE(
+        c.customers,
+        0
+      ) AS customers,
+
+      COALESCE(
+        p.providers,
+        0
+      ) AS providers
+
+    FROM buckets b
+
+    LEFT JOIN customer_counts c
+      ON c.bucket = b.bucket
+
+    LEFT JOIN provider_counts p
+      ON p.bucket = b.bucket
+
+    ORDER BY b.bucket
+    `,
+    [bucketUnit, bucketStep, interval]
+  );
+
+const customerProviderTrend =
+  customerProviderResult.rows.map(
+    (row) => ({
+      day: row.day,
+      customers: Number(row.customers),
+      providers: Number(row.providers),
+    })
+  );    
+  res.json({
+        success: true,
+        period,
+revenueBookingTrend,
+customerProviderTrend,        
+revenue: buildMetric(
+          reservationData.current_revenue,
+          reservationData.previous_revenue
+        ),
+
+        bookings: buildMetric(
+          reservationData.current_bookings,
+          reservationData.previous_bookings
+        ),
+
+        customers: buildMetric(
+          customerData.current,
+          customerData.previous
+        ),
+
+        providers: buildMetric(
+          providerData.current,
+          providerData.previous
+        ),
+      });
+    } catch (error) {
+      console.error(
+        "Growth Analytics error:",
+        error
+      );
+
+      res.status(500).json({
+        success: false,
+        error: "Internal server error",
+      });
+    }
+  }
+);
 router.get(
   "/business-intelligence",
   async (req, res) => {

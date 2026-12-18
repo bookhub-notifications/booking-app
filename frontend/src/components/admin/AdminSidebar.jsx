@@ -90,6 +90,12 @@ export default function AdminSidebar() {
 >
   🛠️ Services Analytics
 </NavLink>
+      <NavLink
+  to="/admin/growth-analytics"
+  style={linkStyle}
+>
+  📈 Growth Analytics
+</NavLink>  
         <NavLink
           to="/admin/users"
           style={linkStyle}

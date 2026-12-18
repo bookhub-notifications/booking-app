@@ -296,3 +296,12 @@ export async function getServiceAnalytics(
 
   return response.data;
 }
+export async function getGrowthAnalytics(
+  period = "30d"
+) {
+  const response = await API.get(
+    `/growth-analytics?period=${period}`
+  );
+
+  return response.data;
+}

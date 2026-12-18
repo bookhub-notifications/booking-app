@@ -21,6 +21,7 @@ import AdminCustomerAnalytics from "./pages/admin/AdminCustomerAnalytics";
 import AdminBusinessIntelligence from "./pages/admin/AdminBusinessIntelligence";
 import AdminExecutiveDashboard from "./pages/admin/AdminExecutiveDashboard";
 import AdminServiceAnalytics from "./pages/admin/AdminServiceAnalytics";
+import AdminGrowthAnalytics from "./pages/admin/AdminGrowthAnalytics";
 // PROVIDER
 import ProviderDashboard from "./pages/provider/ProviderDashboard";
 import ProviderSetup from "./pages/provider/ProviderSetup";
@@ -243,6 +244,14 @@ export default function App() {
   element={
     <ProtectedRoute role="admin">
       <AdminServiceAnalytics />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/admin/growth-analytics"
+  element={
+    <ProtectedRoute role="admin">
+      <AdminGrowthAnalytics />
     </ProtectedRoute>
   }
 />
