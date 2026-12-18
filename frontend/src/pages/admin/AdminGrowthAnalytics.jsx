@@ -393,12 +393,90 @@ export default function AdminGrowthAnalytics() {
           stroke="#f59e0b"
           strokeWidth={3}
           dot={false}
-        />
-      </LineChart>
-    </ResponsiveContainer>
+         />
+         </LineChart>
+       </ResponsiveContainer>
+     </div>
+      )}
+   </div>
+      {/* GROWTH SUMMARY */}
+
+{!loading && !error && data && (
+  <div
+    style={{
+      background: "#f8fafc",
+      border: "1px solid #ddd",
+      borderLeft: "5px solid #2563eb",
+      borderRadius: "8px",
+      padding: "24px",
+      marginTop: "20px",
+      marginBottom: "20px",
+      lineHeight: "1.8",
+    }}
+  >
+    <h3>📋 Growth Summary</h3>
+
+    <p>
+      💰 <strong>Revenue:</strong>{" "}
+      €{Number(data.revenue?.current ?? 0).toFixed(2)}
+      {" "}nel periodo selezionato.
+    </p>
+
+    <p>
+      📅 <strong>Bookings:</strong>{" "}
+      {data.bookings?.current ?? 0}
+      {" "}prenotazioni confermate.
+    </p>
+
+    <p>
+      👥 <strong>Customers:</strong>{" "}
+      {data.customers?.current ?? 0}
+      {" "}nuovi clienti registrati.
+    </p>
+
+    <p>
+      🏢 <strong>Providers:</strong>{" "}
+      {data.providers?.current ?? 0}
+      {" "}nuovi provider registrati.
+    </p>
+
+    <hr
+      style={{
+        border: "none",
+        borderTop: "1px solid #e5e7eb",
+        margin: "16px 0",
+      }}
+    />
+
+    <p>
+      📈 <strong>Revenue Growth:</strong>{" "}
+      {data.revenue?.growth === "new"
+        ? "Nuova attività rispetto al periodo precedente"
+        : `${data.revenue?.growth ?? 0}%`}
+    </p>
+
+    <p>
+      📊 <strong>Booking Growth:</strong>{" "}
+      {data.bookings?.growth === "new"
+        ? "Nuova attività rispetto al periodo precedente"
+        : `${data.bookings?.growth ?? 0}%`}
+    </p>
+
+    <p>
+      👥 <strong>Customer Growth:</strong>{" "}
+      {data.customers?.growth === "new"
+        ? "Nuove registrazioni rispetto al periodo precedente"
+        : `${data.customers?.growth ?? 0}%`}
+    </p>
+
+    <p>
+      🏢 <strong>Provider Growth:</strong>{" "}
+      {data.providers?.growth === "new"
+        ? "Nuove registrazioni rispetto al periodo precedente"
+        : `${data.providers?.growth ?? 0}%`}
+    </p>
   </div>
-    )}
-</div>
-</AdminLayout>
-  );
-}
+  )}
+   </AdminLayout>
+   );
+  }
