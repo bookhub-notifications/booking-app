@@ -25,7 +25,9 @@ const AdminExecutiveDashboard = lazy(
   () => import("./pages/admin/AdminExecutiveDashboard")
 );
 
-import AdminServiceAnalytics from "./pages/admin/AdminServiceAnalytics";
+const AdminServiceAnalytics = lazy(
+  () => import("./pages/admin/AdminServiceAnalytics")
+);
 const AdminGrowthAnalytics = lazy(
   () => import("./pages/admin/AdminGrowthAnalytics")
 );
@@ -263,7 +265,9 @@ export default function App() {
   path="/admin/service-analytics"
   element={
     <ProtectedRoute role="admin">
-      <AdminServiceAnalytics />
+      <Suspense fallback={<p>Caricamento Services Analytics...</p>}>
+        <AdminServiceAnalytics />
+      </Suspense>
     </ProtectedRoute>
   }
 />
