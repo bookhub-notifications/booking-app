@@ -39,7 +39,9 @@ const AdminGrowthAnalytics = lazy(
 );
 
 // PROVIDER
-import ProviderDashboard from "./pages/provider/ProviderDashboard";
+const ProviderDashboard = lazy(
+  () => import("./pages/provider/ProviderDashboard")
+);
 import ProviderSetup from "./pages/provider/ProviderSetup";
 import UploadDocument from "./pages/provider/UploadDocument";
 import CreateListing from "./pages/provider/CreateListing";
@@ -295,11 +297,13 @@ export default function App() {
     </ProtectedRoute>
   }
 />
-< Route
+<Route
   path="/provider"
   element={
     <ProtectedRoute role="provider">
-      <ProviderDashboard />
+      <Suspense fallback={<p>Caricamento Provider Dashboard...</p>}>
+        <ProviderDashboard />
+      </Suspense>
     </ProtectedRoute>
   }
 />
