@@ -16,8 +16,12 @@ import AdminReviews from "./pages/admin/AdminReviews";
 import AdminCoupons from "./pages/admin/AdminCoupons";
 import AdminCouponStats from "./pages/admin/AdminCouponStats";
 import AdminCouponCampaigns from "./pages/admin/AdminCouponCampaigns";
-import AdminProviderAnalytics from "./pages/admin/AdminProviderAnalytics";
-import AdminCustomerAnalytics from "./pages/admin/AdminCustomerAnalytics";
+const AdminProviderAnalytics = lazy(
+  () => import("./pages/admin/AdminProviderAnalytics")
+);
+const AdminCustomerAnalytics = lazy(
+  () => import("./pages/admin/AdminCustomerAnalytics")
+);
 const AdminBusinessIntelligence = lazy(
   () => import("./pages/admin/AdminBusinessIntelligence")
 );
@@ -221,15 +225,20 @@ export default function App() {
   path="/admin/provider-analytics"
   element={
     <ProtectedRoute role="admin">
-      <AdminProviderAnalytics />
+      <Suspense fallback={<p>Caricamento Provider Analytics...</p>}>
+        <AdminProviderAnalytics />
+      </Suspense>
     </ProtectedRoute>
   }
 />
+
 <Route
   path="/admin/customer-analytics"
   element={
     <ProtectedRoute role="admin">
-      <AdminCustomerAnalytics />
+      <Suspense fallback={<p>Caricamento Customer Analytics...</p>}>
+        <AdminCustomerAnalytics />
+      </Suspense>
     </ProtectedRoute>
   }
 />
