@@ -66,7 +66,9 @@ import PublicServices from "./pages/PublicServices";
 import ServiceDetails from "./pages/ServiceDetails";
 import ProviderProfile from "./pages/ProviderProfile";
 import Favorites from "./pages/Favorites";
-import Messages from "./pages/Messages";
+const Messages = lazy(
+  () => import("./pages/Messages")
+);
 import Inbox from "./pages/Inbox";
 function ProtectedRoute({
   children,
@@ -129,7 +131,9 @@ export default function App() {
   path="/messages/:userId"
   element={
     <ProtectedRoute>
-      <Messages />
+      <Suspense fallback={<p>Caricamento messaggi...</p>}>
+        <Messages />
+      </Suspense>
     </ProtectedRoute>
   }
 />
