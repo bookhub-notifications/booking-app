@@ -6,7 +6,9 @@ import {
 } from "react-router-dom";
 import { lazy, Suspense } from "react";
 // ADMIN
-import AdminDashboard from "./pages/admin/AdminDashboard";
+const AdminDashboard = lazy(
+  () => import("./pages/admin/AdminDashboard")
+);
 import ProvidersPending from "./pages/admin/ProvidersPending";
 import ServicesPending from "./pages/admin/ServicesPending";
 import AdminReservations from "./pages/admin/AdminReservations";
@@ -151,14 +153,15 @@ export default function App() {
 />
         {/* ADMIN */}
         <Route
-          path="/admin"
-          element={
-            <ProtectedRoute role="admin">
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-
+  path="/admin"
+  element={
+    <ProtectedRoute role="admin">
+      <Suspense fallback={<p>Caricamento Admin Dashboard...</p>}>
+        <AdminDashboard />
+      </Suspense>
+    </ProtectedRoute>
+  }
+/>
         <Route
           path="/admin/providers"
           element={
