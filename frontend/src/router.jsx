@@ -43,7 +43,9 @@ import ProviderDashboard from "./pages/provider/ProviderDashboard";
 import ProviderSetup from "./pages/provider/ProviderSetup";
 import UploadDocument from "./pages/provider/UploadDocument";
 import CreateListing from "./pages/provider/CreateListing";
-import CreateSlot from "./pages/provider/CreateSlot";
+const CreateSlot = lazy(
+  () => import("./pages/provider/CreateSlot")
+);
 import ProviderBookings from "./pages/provider/ProviderBookings";
 import MyServices from "./pages/provider/MyServices";
 // CUSTOMER
@@ -333,7 +335,9 @@ export default function App() {
   path="/provider/create-slot"
   element={
     <ProtectedRoute role="provider">
-      <CreateSlot />
+      <Suspense fallback={<p>Caricamento calendario...</p>}>
+        <CreateSlot />
+      </Suspense>
     </ProtectedRoute>
   }
 />
