@@ -6,6 +6,7 @@ import {
 } from "../api/provider";
 import { useTheme } from "../context/ThemeContext";
 import { io } from "socket.io-client";
+import { API_BASE_URL } from "../config/api";
 import toast from "react-hot-toast";
 export default function GlobalNavbar() {
   const role = localStorage.getItem("role");
@@ -28,14 +29,13 @@ useEffect(() => {
     localStorage.getItem("userId");
 
   if (!userId) return;
-  socketRef.current = io(
-    "http://localhost:5000"
-  );
+  const SOCKET_URL = API_BASE_URL.replace(/\/api\/?$/, "");
 
-  socketRef.current.emit(
-    "join",
-    Number(userId)
-  );
+socketRef.current = io(SOCKET_URL);
+
+socketRef.current.on("connect", () => {
+  socketRef.current.emit("join", Number(userId));
+});
 
  socketRef.current.on(
   "new-message",

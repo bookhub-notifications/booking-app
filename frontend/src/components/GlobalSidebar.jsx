@@ -5,7 +5,7 @@ import {
 } from "react";
 
 import { io } from "socket.io-client";
-
+import { API_BASE_URL } from "../config/api";
 import {
   getUnreadMessagesCount,
 } from "../api/messages";
@@ -25,23 +25,30 @@ export default function GlobalSidebar() {
 
   const socketRef = useRef(null);
 
-  useEffect(() => {
+ useEffect(() => {
+  loadUnreadCount();
+
+  const userId =
+    localStorage.getItem("userId");
+
+  if (!userId) return;
+
+  const handleMessagesRead = () => {
     loadUnreadCount();
+  };
 
-    const userId =
-      localStorage.getItem("userId");
+  window.addEventListener(
+    "messages-read",
+    handleMessagesRead
+  );
 
-    if (!userId) return;
+    const SOCKET_URL = API_BASE_URL.replace(/\/api\/?$/, "");
 
-    socketRef.current = io(
-      "http://localhost:5000"
-    );
+socketRef.current = io(SOCKET_URL);
 
-    socketRef.current.emit(
-      "join",
-      Number(userId)
-    );
-
+socketRef.current.on("connect", () => {
+  socketRef.current.emit("join", Number(userId));
+});
     socketRef.current.on(
       "new-message",
       () => {
@@ -50,22 +57,26 @@ export default function GlobalSidebar() {
     );
 
     return () => {
-      socketRef.current?.disconnect();
-    };
+  window.removeEventListener(
+    "messages-read",
+    handleMessagesRead
+  );
+
+  socketRef.current?.disconnect();
+};
   }, []);
 
   async function loadUnreadCount() {
-    try {
-      const res =
-        await getUnreadMessagesCount();
+  try {
+    const res = await getUnreadMessagesCount();
 
-      setUnreadCount(
-        res.data.unreadCount || 0
-      );
-    } catch (error) {
-      console.error(error);
-    }
+    setUnreadCount(
+      res.data.unreadCount || 0
+    );
+  } catch (error) {
+    console.error(error);
   }
+}
 
   const messageLabel =
     unreadCount > 0
@@ -196,9 +207,9 @@ export default function GlobalSidebar() {
             "
           >
             {item.label}
-          </a>
-        ))}
-      </nav>
-    </div>
-  );
-}
+             </a>
+               ))}
+            </nav>
+           </div>
+             );
+             }

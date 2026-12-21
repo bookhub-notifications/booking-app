@@ -4,7 +4,7 @@ import {
   useRef,
 } from "react";
 import { io } from "socket.io-client";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import axios from "axios";
 import { API_BASE_URL } from "../config/api";
 import {
@@ -140,15 +140,19 @@ return () => {
 };
 }, []);
   async function loadConversation() {
-    try {
-      const res = await getConversation(userId);
+  try {
+    const res = await getConversation(userId);
 
-      setMessages(res.data || []);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
+    setMessages(res.data || []);
+
+    window.dispatchEvent(
+      new Event("messages-read")
+    );
+  } catch (error) {
+    console.error(error);
+  } finally {
+    setLoading(false);
+  }
   }
 async function handleSend() {
   if (
@@ -287,7 +291,29 @@ const handleKeyDown = (e) => {
   return (
     <div className="min-h-screen bg-gray-100">
       <div className="max-w-4xl mx-auto p-6">
-
+<Link
+  to={
+    localStorage.getItem("role") === "provider"
+      ? "/provider"
+      : localStorage.getItem("role") === "admin"
+      ? "/admin"
+      : "/customer"
+  }
+  className="
+    inline-block
+    mb-4
+    px-4
+    py-2
+    bg-white
+    text-gray-700
+    rounded-lg
+    shadow
+    hover:bg-gray-100
+    transition
+  "
+>
+  ← Torna alla Dashboard
+</Link>
         <div
           className="
             bg-white
