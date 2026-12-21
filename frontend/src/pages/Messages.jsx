@@ -54,22 +54,21 @@ const socketRef = useRef(null);
     });
   }, [messages]);
 useEffect(() => {
-  socketRef.current = io(
-    "http://localhost:5000"
-  );
+ const SOCKET_URL = API_BASE_URL.replace(/\/api\/?$/, "");
 
-  socketRef.current.emit(
-    "join",
-    currentUserId
-  );
+socketRef.current = io(SOCKET_URL);
+
+socketRef.current.on("connect", () => {
+  socketRef.current.emit("join", currentUserId);
+});
+
+socketRef.current.on("connect_error", (error) => {
+  console.error("Socket.IO connection error:", error.message);
+});
 
   socketRef.current.on(
   "new-message",
   (data) => {
-    console.log(
-      "SOCKET MESSAGE RECEIVED:",
-      data
-    );
 
     setMessages((prev) => {
       const exists = prev.some(
@@ -529,9 +528,7 @@ max-h-[65vh]
 
     <button
   type="button"
-  onClick={() =>
-    handleDelete(msg.id)
-  }
+  onClick={() => handleDelete(msg.id)}
   title="Elimina messaggio"
   className="
     ml-2
@@ -543,12 +540,14 @@ max-h-[65vh]
     transition
   "
 >
-  <button
+  🗑️
+</button>
+
+<button
+  type="button"
   onClick={() => {
     setEditingId(msg.id);
-    setEditingText(
-      msg.message
-    );
+    setEditingText(msg.message);
   }}
   title="Modifica messaggio"
   className="
@@ -557,10 +556,12 @@ max-h-[65vh]
     cursor-pointer
   "
 >
-  <button
-  onClick={() =>
-    setReplyTo(msg)
-  }
+  ✏️
+</button>
+
+<button
+  type="button"
+  onClick={() => setReplyTo(msg)}
   title="Rispondi"
   className="
     text-blue-200
@@ -570,20 +571,16 @@ max-h-[65vh]
 >
   ↩️
 </button>
-  ✏️
-</button>
-  🗑️
-</button>
   </div>
 )}
-                  </div>
-                </div>
-              );
-            })
-          )}
+</div>
+</div>
+   );
+   })
+   )}
 
-          <div ref={messagesEndRef} />
-        </div>
+  <div ref={messagesEndRef} />
+   </div>
 {imagePreview && (
   <div className="mb-3">
     <img
@@ -597,7 +594,7 @@ max-h-[65vh]
     />
   </div>
 )}
-        <div className="flex gap-3 mt-4">
+ <div className="flex gap-3 mt-4">
   {replyTo && (
   <div
     className="
