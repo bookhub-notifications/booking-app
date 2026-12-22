@@ -78,8 +78,10 @@ export const getAvailableSlots =
         service_id
       FROM availability_slots
       WHERE service_id = $1
-      AND status = 'available'
-      AND NOT EXISTS (
+        AND status = 'available'
+        AND (slot_date + start_time) >
+       (NOW() AT TIME ZONE 'Europe/Rome')
+        AND NOT EXISTS (
            SELECT 1
         FROM reservations r
          WHERE r.slot_id = availability_slots.id
