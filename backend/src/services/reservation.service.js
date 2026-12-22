@@ -357,9 +357,16 @@ export const getMyReservationsService =
         sl.slot_date,
         sl.start_time,
         sl.end_time,
-        r.provider_id
-      FROM reservations r
-      JOIN services s
+        r.provider_id,
+        (
+         r.status = 'confirmed'
+         AND (
+       (sl.slot_date + sl.start_time)
+       AT TIME ZONE 'Europe/Rome'
+       ) >= NOW() + INTERVAL '24 hours'
+          ) AS can_cancel
+        FROM reservations r
+       JOIN services s
         ON s.id = r.listing_id
       JOIN providers p
         ON p.id = r.provider_id

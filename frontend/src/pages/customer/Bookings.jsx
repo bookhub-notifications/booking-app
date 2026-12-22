@@ -159,16 +159,23 @@ async function handleCancel(id) {
           {booking.status}
         </span>
 
-       {booking.status === "confirmed" && (
-          <button
-            onClick={() =>
-              handleCancel(booking.id)
-            }
-            className="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition"
-          >
-            ❌ Annulla Prenotazione
-          </button>
-        )}
+          {booking.status === "confirmed" && (
+  booking.can_cancel === true ? (
+    <button
+      onClick={() => handleCancel(booking.id)}
+      className="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg font-semibold transition"
+    >
+      ❌ Annulla Prenotazione
+    </button>
+  ) : (
+    <div className="bg-gray-100 text-gray-600 px-4 py-3 rounded-lg text-center font-semibold">
+      🔒 Cancellazione non disponibile
+      <p className="text-xs mt-1 font-normal">
+        Puoi annullare una prenotazione solo fino a 24 ore prima dell'inizio del servizio.
+      </p>
+    </div>
+  )
+)}
       </div>
 
       <div className="mt-5 border-t pt-4">
