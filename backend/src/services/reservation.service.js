@@ -178,7 +178,7 @@ export const cancelReservationService = async (
   customer_id
 ) => {
   const db = await pool.connect();
-
+let transactionCommitted = false;
   try {
     await db.query("BEGIN");
 
@@ -243,6 +243,8 @@ if (currentStatus !== "confirmed") {
       `,
       [reservation.rows[0].slot_id]
     );
+await db.query("COMMIT");
+    transactionCommitted = true;
 try {
   await sendMail({
     to: reservation.rows[0].customer_email,
@@ -286,17 +288,19 @@ try {
     mailError
   );
 }
-    await db.query("COMMIT");
-
-    return {
+      return {
       success: true,
       message:
         "Reservation cancelled successfully",
     };
+
   } catch (error) {
-    await db.query("ROLLBACK");
+    if (!transactionCommitted) {
+      await db.query("ROLLBACK");
+    }
 
     throw error;
+
   } finally {
     db.release();
   }

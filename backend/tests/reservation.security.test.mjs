@@ -5,10 +5,17 @@ import assert from "node:assert/strict";
 let reservationData = null;
 let executedQueries = [];
 let sentEmails = [];
+let operationLog = [];
+let simulateCommitFailure = false;
 
 const fakeDb = {
   async query(sql) {
     executedQueries.push(sql);
+    operationLog.push(sql.trim());
+
+    if (sql.trim() === "COMMIT" && simulateCommitFailure) {
+      throw new Error("Simulated COMMIT failure");
+    }
 
     if (sql.includes("FROM reservations r")) {
       return {
@@ -23,7 +30,6 @@ const fakeDb = {
 
   release() {},
 };
-
 const fakePool = {
   async connect() {
     return fakeDb;
@@ -46,10 +52,11 @@ mock.module(
   {
     exports: {
       sendMail: async (data) => {
-        sentEmails.push(data);
-      },
-    },
-  }
+  operationLog.push("EMAIL");
+  sentEmails.push(data);
+},
+},
+}
 );
 
 // Importiamo il servizio dopo aver creato i mock
@@ -60,6 +67,8 @@ function resetTest(data) {
   reservationData = data;
   executedQueries = [];
   sentEmails = [];
+  operationLog = [];
+  simulateCommitFailure = false;
 }
 
 function verifyNoChanges() {
@@ -186,4 +195,73 @@ test("Consente al cliente di annullare la propria prenotazione confermata", asyn
   );
 
   assert.equal(sentEmails.length, 2);
+});
+// TEST 6
+test("Le email vengono inviate solo dopo COMMIT", async () => {
+  resetTest({
+    id: 104,
+    customer_id: 65,
+    status: "confirmed",
+    slot_id: 14,
+    service_title: "Servizio di prova",
+    customer_email: "cliente@example.com",
+    provider_email: "provider@example.com",
+  });
+
+  const result = await cancelReservationService(
+    104,
+    65
+  );
+
+  assert.equal(result.success, true);
+
+  const commitIndex = operationLog.indexOf("COMMIT");
+  const firstEmailIndex = operationLog.indexOf("EMAIL");
+
+  assert.ok(
+    commitIndex !== -1,
+    "COMMIT deve essere eseguito"
+  );
+
+  assert.ok(
+    firstEmailIndex > commitIndex,
+    "Le email devono essere inviate dopo COMMIT"
+  );
+
+  assert.equal(sentEmails.length, 2);
+});
+// TEST 7
+test("Non invia email se COMMIT fallisce", async () => {
+  resetTest({
+    id: 105,
+    customer_id: 65,
+    status: "confirmed",
+    slot_id: 15,
+    service_title: "Servizio di prova",
+    customer_email: "cliente@example.com",
+    provider_email: "provider@example.com",
+  });
+
+  simulateCommitFailure = true;
+
+  await assert.rejects(
+    cancelReservationService(105, 65),
+    /Simulated COMMIT failure/
+  );
+
+  assert.ok(
+    operationLog.includes("COMMIT"),
+    "Il COMMIT deve essere stato tentato"
+  );
+
+  assert.equal(
+    sentEmails.length,
+    0,
+    "Non devono essere inviate email"
+  );
+
+  assert.ok(
+    operationLog.includes("ROLLBACK"),
+    "Il backend deve tentare ROLLBACK"
+  );
 });
