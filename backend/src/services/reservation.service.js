@@ -207,17 +207,21 @@ let transactionCommitted = false;
   r.slot_id,
   r.status,
   r.provider_id,
-    s.title AS service_title,
-    u.email AS customer_email,
-    p.email AS provider_email
+sl.slot_date,
+sl.start_time,
+s.title AS service_title,
+u.email AS customer_email,
+p.email AS provider_email
   FROM reservations r
   JOIN users u
     ON u.id = r.customer_id
   JOIN providers p
     ON p.id = r.provider_id
   JOIN services s
-    ON s.id = r.listing_id
-  WHERE r.id = $1
+  ON s.id = r.listing_id
+JOIN availability_slots sl
+  ON sl.id = r.slot_id
+WHERE r.id = $1
   FOR UPDATE
   `,
   [reservation_id]
@@ -243,7 +247,26 @@ if (currentStatus !== "confirmed") {
     "Only confirmed reservations can be cancelled"
   );
 }
-    await db.query(
+  const cancellationCheck = await db.query(
+  `
+  SELECT (
+    (($1::date + $2::time)
+      AT TIME ZONE 'Europe/Rome')
+    < NOW() + INTERVAL '24 hours'
+  ) AS too_late
+  `,
+  [
+    reservation.rows[0].slot_date,
+    reservation.rows[0].start_time,
+  ]
+);
+
+if (cancellationCheck.rows[0].too_late) {
+  throw new Error(
+    "CANCELLATION_TOO_LATE"
+  );
+}
+await db.query(
       `
       UPDATE reservations
       SET status = 'cancelled'

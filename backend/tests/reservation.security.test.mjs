@@ -7,7 +7,7 @@ let executedQueries = [];
 let sentEmails = [];
 let operationLog = [];
 let simulateCommitFailure = false;
-
+let simulateLateCancellation = false;
 const fakeDb = {
   async query(sql) {
     executedQueries.push(sql);
@@ -18,14 +18,24 @@ const fakeDb = {
     }
 
     if (sql.includes("FROM reservations r")) {
-      return {
-        rows: reservationData
-          ? [reservationData]
-          : [],
-      };
-    }
+  return {
+    rows: reservationData
+      ? [reservationData]
+      : [],
+  };
+}
 
-    return { rows: [] };
+// Simulazione controllo delle 24 ore
+if (sql.includes("AS too_late")) {
+  return {
+    rows: [
+      {
+        too_late: simulateLateCancellation,
+      },
+    ],
+  };
+}
+return { rows: [] };
   },
 
   release() {},
@@ -264,4 +274,36 @@ test("Non invia email se COMMIT fallisce", async () => {
     operationLog.includes("ROLLBACK"),
     "Il backend deve tentare ROLLBACK"
   );
+});
+// TEST 8
+test("Blocca cancellazioni nelle ultime 24 ore", async () => {
+  resetTest({
+    id: 106,
+    customer_id: 65,
+    status: "confirmed",
+    slot_id: 16,
+    slot_date: "2027-01-15",
+    start_time: "09:00",
+    service_title: "Servizio di prova",
+    customer_email: "cliente@example.com",
+    provider_email: "provider@example.com",
+  });
+
+  simulateLateCancellation = true;
+
+  try {
+    await assert.rejects(
+      cancelReservationService(106, 65),
+      /CANCELLATION_TOO_LATE/
+    );
+
+    assert.ok(
+      operationLog.includes("ROLLBACK"),
+      "Deve eseguire ROLLBACK"
+    );
+
+    verifyNoChanges();
+  } finally {
+    simulateLateCancellation = false;
+  }
 });
