@@ -174,7 +174,8 @@ await db.query("COMMIT");
 };
 
 export const cancelReservationService = async (
-  reservation_id
+  reservation_id,
+  customer_id
 ) => {
   const db = await pool.connect();
 
@@ -184,10 +185,11 @@ export const cancelReservationService = async (
     const reservation = await db.query(
   `
   SELECT
-    r.id,
-    r.slot_id,
-    r.status,
-    r.provider_id,
+  r.id,
+  r.customer_id,
+  r.slot_id,
+  r.status,
+  r.provider_id,
     s.title AS service_title,
     u.email AS customer_email,
     p.email AS provider_email
@@ -209,7 +211,21 @@ export const cancelReservationService = async (
         "Reservation not found"
       );
     }
+if (
+  Number(reservation.rows[0].customer_id) !==
+  Number(customer_id)
+) {
+  throw new Error(
+    "Non sei autorizzato ad annullare questa prenotazione"
+  );
+}
+    const currentStatus = reservation.rows[0].status;
 
+if (currentStatus !== "confirmed") {
+  throw new Error(
+    "Only confirmed reservations can be cancelled"
+  );
+}
     await db.query(
       `
       UPDATE reservations

@@ -33,10 +33,10 @@ export const cancelReservation = async (
 ) => {
   try {
     const result =
-      await cancelReservationService(
-        req.params.id
-      );
-
+  await cancelReservationService(
+    req.params.id,
+    req.user.id
+  );
     res.json(result);
   } catch (error) {
     console.error(

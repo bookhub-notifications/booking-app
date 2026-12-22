@@ -1,7 +1,7 @@
 import express from "express";
 
 import { auth } from "../middleware/auth.js";
-
+import { requireRole } from "../middleware/roles.js";
 import {
   createReservation,
   cancelReservation,
@@ -17,6 +17,8 @@ router.post(
 
 router.post(
   "/cancel/:id",
+  auth,
+  requireRole("customer"),
   cancelReservation
 );
 

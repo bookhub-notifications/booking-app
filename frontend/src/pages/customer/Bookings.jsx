@@ -159,7 +159,7 @@ async function handleCancel(id) {
           {booking.status}
         </span>
 
-        {booking.status !== "cancelled" && (
+       {booking.status === "confirmed" && (
           <button
             onClick={() =>
               handleCancel(booking.id)
