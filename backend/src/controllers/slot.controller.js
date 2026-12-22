@@ -65,16 +65,22 @@ export const getAvailableSlots =
       const result =
         await pool.query(
           `
-          SELECT
-            id,
-            slot_date,
-            start_time,
-            end_time,
-            service_id
-          FROM availability_slots
-          WHERE service_id = $1
-          AND status = 'available'
-          ORDER BY slot_date, start_time
+         SELECT
+          id,
+        slot_date,
+       start_time,
+        end_time,
+        service_id
+      FROM availability_slots
+      WHERE service_id = $1
+      AND status = 'available'
+      AND NOT EXISTS (
+           SELECT 1
+        FROM reservations r
+         WHERE r.slot_id = availability_slots.id
+           AND r.status = 'confirmed'
+          )
+        ORDER BY slot_date, start_time
           `,
           [req.params.id]
         );

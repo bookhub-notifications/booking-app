@@ -90,6 +90,22 @@ title: slot.service_title.slice(0, 8),
   async function handleSelectSlot(
     slotInfo
   ) {
+   if (slotInfo.action === "select" && slotInfo.slots?.length === 0) {
+  return;
+}
+
+if (
+  slotInfo.start >= slotInfo.end ||
+  slotInfo.start.toDateString() !==
+    slotInfo.end.toDateString() ||
+  slotInfo.start.getHours() === 0 &&
+  slotInfo.end.getHours() === 0
+) {
+  alert(
+    "Seleziona un intervallo orario valido nella vista Settimana o Giorno"
+  );
+  return;
+}
     if (!serviceId) {
       alert(
         "Seleziona prima un servizio"
@@ -125,7 +141,17 @@ if (selectedDate < today) {
         moment(
           slotInfo.end
         ).format("HH:mm");
-
+if (
+  slotInfo.start >= slotInfo.end ||
+  startTime >= endTime ||
+  slotInfo.start.toDateString() !==
+    slotInfo.end.toDateString()
+) {
+  alert(
+    "Seleziona un intervallo orario valido nella vista Settimana o Giorno"
+  );
+  return;
+}
       await createSlot(
         serviceId,
         slotDate,
@@ -373,4 +399,3 @@ function eventStyleGetter(event) {
   </Layout>
 );
 }
-      

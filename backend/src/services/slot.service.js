@@ -7,6 +7,30 @@ export const createSlotService = async ({
   start_time,
   end_time,
 }) => {
+   const isValidTime = (time) => {
+  return (
+    typeof time === "string" &&
+    /^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(time)
+  );
+};
+
+if (
+  !isValidTime(start_time) ||
+  !isValidTime(end_time)
+) {
+  throw new Error("INVALID_SLOT_TIME");
+}
+
+const toSeconds = (time) => {
+  const [hours, minutes, seconds = 0] =
+    time.split(":").map(Number);
+
+  return hours * 3600 + minutes * 60 + seconds;
+};
+
+if (toSeconds(start_time) >= toSeconds(end_time)) {
+  throw new Error("INVALID_SLOT_TIME");
+}
   const overlapping =
     await pool.query(
       `
