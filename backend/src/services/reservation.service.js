@@ -48,24 +48,41 @@ FROM services s
   );
 }
 
-    const slot = await db.query(
-      `
-      SELECT
-        id,
-        provider_id,
-        service_id,
-        status
-      FROM availability_slots
-      WHERE id = $1
-      FOR UPDATE
-      `,
-      [slot_id]
-    );
 
+     const slot = await db.query(
+  `
+  SELECT
+    id,
+    provider_id,
+    service_id,
+    status,
+    slot_date,
+    start_time
+  FROM availability_slots
+  WHERE id = $1
+  FOR UPDATE
+  `,
+  [slot_id]
+);
     if (!slot.rows.length) {
       throw new Error("Slot not found");
     }
+const timeCheck = await db.query(
+  `
+  SELECT (
+    ($1::date + $2::time) <=
+    (NOW() AT TIME ZONE 'Europe/Rome')
+  ) AS is_past
+  `,
+  [
+    slot.rows[0].slot_date,
+    slot.rows[0].start_time,
+  ]
+);
 
+if (timeCheck.rows[0].is_past) {
+  throw new Error("SLOT_IN_PAST");
+}
     if (
       slot.rows[0].status !== "available"
     ) {
@@ -333,4 +350,4 @@ export const getMyReservationsService =
 
     return result.rows;
   };
-  
+

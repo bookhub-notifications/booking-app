@@ -31,7 +31,20 @@ const toSeconds = (time) => {
 if (toSeconds(start_time) >= toSeconds(end_time)) {
   throw new Error("INVALID_SLOT_TIME");
 }
-  const overlapping =
+  const timeCheck = await pool.query(
+  `
+  SELECT (
+    ($1::date + $2::time) <=
+    (NOW() AT TIME ZONE 'Europe/Rome')
+  ) AS is_past
+  `,
+  [date, start_time]
+);
+
+if (timeCheck.rows[0].is_past) {
+  throw new Error("SLOT_IN_PAST");
+}
+const overlapping =
     await pool.query(
       `
       SELECT id

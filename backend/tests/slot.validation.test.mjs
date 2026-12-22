@@ -2,15 +2,23 @@ import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 
 let executedQueries = [];
-
+let simulatePastSlot = false;
 const fakePool = {
   async query(sql) {
     executedQueries.push(sql);
 
+    // Controllo data e ora nel passato
+    if (sql.includes("AS is_past")) {
+  return {
+    rows: [{ is_past: simulatePastSlot }],
+  };
+}
+    // Controllo sovrapposizioni
     if (sql.includes("SELECT id")) {
       return { rows: [] };
     }
 
+    // Creazione slot
     if (sql.includes("INSERT INTO availability_slots")) {
       return {
         rows: [{ id: 1 }],
@@ -55,7 +63,7 @@ test("Accetta uno slot a mezzanotte", async () => {
   );
 
   assert.equal(result.id, 1);
-  assert.equal(executedQueries.length, 2);
+  assert.equal(executedQueries.length, 3);
 });
 
 test("Accetta uno slot diurno", async () => {
@@ -66,7 +74,7 @@ test("Accetta uno slot diurno", async () => {
   );
 
   assert.equal(result.id, 1);
-  assert.equal(executedQueries.length, 2);
+  assert.equal(executedQueries.length, 3);
 });
 
 test("Blocca uno slot con durata zero", async () => {
@@ -100,4 +108,33 @@ test("Blocca orari impossibili", async () => {
   );
 
   assert.equal(executedQueries.length, 0);
+});
+test("Blocca la creazione di slot nel passato", async () => {
+  resetTest();
+
+  simulatePastSlot = true;
+
+  try {
+    await assert.rejects(
+      createSlotService(
+        slotData("09:00", "10:00")
+      ),
+      /SLOT_IN_PAST/
+    );
+
+    assert.equal(
+      executedQueries.length,
+      1,
+      "Deve fermarsi dopo il controllo della data"
+    );
+
+    assert.ok(
+      !executedQueries.some((sql) =>
+        sql.includes("INSERT INTO availability_slots")
+      ),
+      "Non deve creare lo slot"
+    );
+  } finally {
+    simulatePastSlot = false;
+  }
 });
