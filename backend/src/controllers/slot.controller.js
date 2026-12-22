@@ -51,7 +51,12 @@ export const createSlot = async (
           "Esiste già uno slot in questa fascia oraria",
       });
     }
-
+if (error.message === "SLOT_IN_PAST") {
+  return res.status(400).json({
+    error:
+      "Non puoi creare uno slot con un orario già passato",
+  });
+}
     res.status(500).json({
       error:
         "Internal server error",
