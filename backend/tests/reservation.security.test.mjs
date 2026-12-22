@@ -142,3 +142,48 @@ test("Blocca prenotazioni inesistenti", async () => {
 
   verifyNoChanges();
 });
+// TEST 5
+test("Consente al cliente di annullare la propria prenotazione confermata", async () => {
+  resetTest({
+    id: 103,
+    customer_id: 65,
+    status: "confirmed",
+    slot_id: 13,
+    service_title: "Servizio di prova",
+    customer_email: "cliente@example.com",
+    provider_email: "provider@example.com",
+  });
+
+  const result = await cancelReservationService(
+    103,
+    65
+  );
+
+  assert.equal(result.success, true);
+
+  const updates = executedQueries.filter(
+    (sql) => /^\s*UPDATE\b/i.test(sql)
+  );
+
+  assert.equal(updates.length, 2);
+
+  assert.ok(
+    updates.some((sql) =>
+      sql.includes("UPDATE reservations")
+    )
+  );
+
+  assert.ok(
+    updates.some((sql) =>
+      sql.includes("UPDATE availability_slots")
+    )
+  );
+
+  assert.ok(
+    executedQueries.some(
+      (sql) => sql === "COMMIT"
+    )
+  );
+
+  assert.equal(sentEmails.length, 2);
+});
