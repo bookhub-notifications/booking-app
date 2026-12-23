@@ -79,6 +79,7 @@ function resetTest(data) {
   sentEmails = [];
   operationLog = [];
   simulateCommitFailure = false;
+  simulateLateCancellation = false;
 }
 
 function verifyNoChanges() {
