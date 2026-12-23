@@ -343,11 +343,11 @@ const customerEmail =
         status: "COMPLETED",
         reservationId:
           payment.reservation_id,
-      });
-    }
+       });
+       }
 
-    const accessToken =
-      await getPayPalAccessToken();
+       const accessToken =
+       await getPayPalAccessToken();
 
     const paypalResponse =
       await fetch(
@@ -362,13 +362,13 @@ const customerEmail =
             "Content-Type":
               "application/json",
             "PayPal-Request-Id":
-              crypto.randomUUID(),
-            Prefer:
+             `capture-${orderId}`,
+             Prefer:
               "return=representation",
-          },
-          body: JSON.stringify({}),
-        }
-      );
+           },
+           body: JSON.stringify({}),
+         }
+         );
 
     const paypalOrder =
       await readPayPalResponse(
