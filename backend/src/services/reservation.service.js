@@ -1,25 +1,24 @@
-import { pool } from "../config/db.js";
+﻿import { pool } from "../config/db.js";
 import { sendMail } from "../config/email.js";
-export const createReservationService = async ({
-  customer_id,
-  listing_id,
-  slot_id,
-  payment_status = "pending",
-  coupon_code = null,
-  discount_percent = 0,
-}) => {
+export const createReservationInTransaction = async (
+  db,
+  {
+    customer_id,
+    listing_id,
+    slot_id,
+    payment_status = "pending",
+    coupon_code = null,
+    discount_percent = 0,
+    payment_order_id = null,
+  }
+) => {
   if (payment_status !== "completed") {
     throw new Error(
       "Payment must be completed before reservation confirmation"
     );
   }
 
-  const db = await pool.connect();
-
-  try {
-    await db.query("BEGIN");
-
-    const listing = await db.query(
+ const listing = await db.query(
       `
       SELECT
   s.id,
@@ -108,38 +107,42 @@ if (timeCheck.rows[0].is_past) {
       `,
       [slot_id]
     );
+const result = await db.query(
+  `
+  INSERT INTO reservations (
+    customer_id,
+    provider_id,
+    listing_id,
+    slot_id,
+    status,
+    coupon_code,
+    discount_percent,
+    payment_order_id
+  )
+  VALUES (
+    $1,
+    $2,
+    $3,
+    $4,
+    'confirmed',
+    $5,
+    $6,
+    $7
+  )
+  RETURNING *
+  `,
+  [
+    customer_id,
+    listing.rows[0].provider_id,
+    listing_id,
+    slot_id,
+    coupon_code,
+    discount_percent,
+    payment_order_id,
+  ]
+);
 
-    const result = await db.query(
-      `
-      INSERT INTO reservations (
-  customer_id,
-  provider_id,
-  listing_id,
-  slot_id,
-  status,
-  coupon_code,
-  discount_percent
-)
-      VALUES (
-  $1,
-  $2,
-  $3,
-  $4,
-  'confirmed',
-  $5,
-  $6
-)
-      RETURNING *
-      `,
-      [
-  customer_id,
-  listing.rows[0].provider_id,
-  listing_id,
-  slot_id,
-  coupon_code,
-  discount_percent,
-]
-    );
+
 const providerUser = await db.query(
   `
   SELECT user_id
@@ -151,7 +154,7 @@ const providerUser = await db.query(
   console.log(
   "NOTIFICA PROVIDER:",
   providerUser.rows[0]
-); 
+);
 await db.query(
   `
   INSERT INTO notifications (
@@ -172,13 +175,50 @@ await db.query(
     "Nuova prenotazione",
     "Hai ricevuto una nuova prenotazione.",
   ]
-); 
+);
 console.log(
   "NOTIFICA CREATA ✅"
 );
+return result.rows[0];
+
+};
+
+
+export const createReservationService = async ({
+  customer_id,
+  listing_id,
+  slot_id,
+  payment_status = "pending",
+  coupon_code = null,
+  discount_percent = 0,
+  payment_order_id = null,
+}) => {
+  if (payment_status !== "completed") {
+    throw new Error(
+      "Payment must be completed before reservation confirmation"
+    );
+  }
+
+  const db = await pool.connect();
+
+  try {
+    await db.query("BEGIN");
+
+    const reservation = await createReservationInTransaction(
+  db,
+  {
+    customer_id,
+    listing_id,
+    slot_id,
+    payment_status,
+    coupon_code,
+    discount_percent,
+    payment_order_id,
+  }
+);
 await db.query("COMMIT");
 
-    return result.rows[0];
+    return reservation;
   } catch (error) {
     await db
       .query("ROLLBACK")

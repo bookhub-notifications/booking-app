@@ -6,11 +6,17 @@ import {
   PAYPAL_API_BASE_URL,
   getPayPalAccessToken,
 } from "../config/paypal.js";
+import { sendMail } from "../config/email.js";
+import {
+  getPayPalOrderStatus,
+} from "../services/paypal-order.service.js";
 
 import {
-  createReservationService,
-} from "../services/reservation.service.js";
-import { sendMail } from "../config/email.js";
+  validatePayPalCapture,
+} from "../services/paypal-capture-validation.service.js";
+import {
+  finalizePayment,
+} from "../services/payment-finalization.service.js";
 async function readPayPalResponse(
   response
 ) {
@@ -316,7 +322,17 @@ export async function captureOrder(
 
     const payment =
       paymentResult.rows[0];
-const userResult = await pool.query(
+// Un pagamento già in elaborazione
+// non deve avviare una nuova cattura PayPal.
+if (payment.status === "PROCESSING") {
+  return res.status(409).json({
+    success: false,
+    error: "PAYMENT_ALREADY_PROCESSING",
+    message:
+      "Pagamento già in elaborazione. Verificare lo stato prima di riprovare.",
+  });
+}
+      const userResult = await pool.query(
   `
   SELECT email
   FROM users
@@ -345,7 +361,29 @@ const customerEmail =
           payment.reservation_id,
        });
        }
+// Acquisizione atomica del pagamento
+const claimResult = await pool.query(
+  `
+  UPDATE payment_orders
+  SET
+    status = 'PROCESSING',
+    updated_at = NOW()
+  WHERE paypal_order_id = $1
+    AND customer_id = $2
+    AND status = 'CREATED'
+  RETURNING *
+  `,
+  [orderId, customerId]
+);
 
+if (claimResult.rows.length !== 1) {
+  return res.status(409).json({
+    success: false,
+    error: "PAYMENT_ALREADY_PROCESSING",
+    message:
+      "Pagamento già acquisito da un'altra richiesta.",
+  });
+}
        const accessToken =
        await getPayPalAccessToken();
 
@@ -400,9 +438,16 @@ const customerEmail =
           "Dettagli della cattura PayPal mancanti",
       });
     }
-
-    const capturedAmount =
-      capture.amount?.value;
+// La cattura deve essere effettivamente completata.
+if (capture.status !== "COMPLETED") {
+  return res.status(409).json({
+    success: false,
+    error: "PAYPAL_CAPTURE_NOT_COMPLETED",
+    status: capture.status,
+  });
+}
+  const capturedAmount =
+capture.amount?.value;
 
     const capturedCurrency =
       capture.amount?.currency_code;
@@ -427,22 +472,21 @@ const customerEmail =
      * dopo COMPLETED.
      */
     console.log("SONO IN CAPTURE ORDER ✅");
-    const reservation =
- await createReservationService({
-  customer_id: customerId,
-  listing_id: payment.listing_id,
-  slot_id: payment.slot_id,
-  payment_status: "completed",
-  coupon_code:
-    payment.coupon_code || null,
-  discount_percent:
-    payment.discount_percent || 0,
-});
+const finalization = await finalizePayment(
+  claimResult.rows[0],
+  capture.id
+);
+
+const reservation = finalization.reservation || {
+  id: finalization.reservationId,
+};
+
   console.log(
   "PRENOTAZIONE CREATA:",
   reservation
-);  
-  try {
+);
+ if (!finalization.alreadyCompleted) {
+try {
   await sendMail({
   to: customerEmail,
     subject: "Prenotazione confermata",
@@ -490,31 +534,14 @@ if (providerEmail) {
   console.log("EMAIL INVIATA ✅");
 console.log("EMAIL PROVIDER INVIATA ✅");
 
-  
+
 } catch (mailError) {
   console.error(
     "EMAIL ERROR:",
     mailError
   );
 }
-
-    await pool.query(
-      `
-      UPDATE payment_orders
-      SET
-        paypal_capture_id = $1,
-        status = 'COMPLETED',
-        reservation_id = $2,
-        updated_at = now()
-      WHERE paypal_order_id = $3
-      `,
-      [
-        capture.id,
-        reservation.id,
-        orderId,
-      ]
-    );
-
+}
     return res.json({
       success: true,
       orderId,
