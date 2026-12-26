@@ -9,9 +9,6 @@ export const transporter =
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
     },
-    tls: {
-      rejectUnauthorized: false,
-    },
   });
 
 export async function sendMail({
