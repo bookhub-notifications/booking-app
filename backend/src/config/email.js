@@ -17,8 +17,7 @@ export async function sendMail({
   html,
 }) {
   try {
-    console.log("INVIO EMAIL A:", to);
-
+    console.log("Avvio invio email");
     const info =
       await transporter.sendMail({
         from: process.env.EMAIL_FROM,
@@ -27,17 +26,11 @@ export async function sendMail({
         html,
       });
 
-    console.log(
-      "EMAIL INVIATA ✅",
-      info.messageId
-    );
+    console.log("Email inviata correttamente");
 
     return info;
   } catch (error) {
-    console.error(
-      "ERRORE SMTP ❌",
-      error
-    );
+    console.error("Errore durante l'invio email");
 
     throw error;
   }
