@@ -3,10 +3,15 @@ import { DATABASE_URL } from "./env.js";
 
 const { Pool } = pg;
 
+const databaseUrl = new URL(DATABASE_URL);
+
+// Gestiamo TLS esplicitamente nel driver PostgreSQL
+databaseUrl.searchParams.delete("sslmode");
+
 export const pool = new Pool({
-  connectionString: DATABASE_URL,
+  connectionString: databaseUrl.toString(),
   ssl: {
-    rejectUnauthorized: false,
+    rejectUnauthorized: true,
   },
 });
 
