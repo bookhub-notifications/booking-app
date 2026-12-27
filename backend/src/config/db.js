@@ -8,13 +8,19 @@ const databaseUrl = new URL(DATABASE_URL);
 // Gestiamo TLS esplicitamente nel driver PostgreSQL
 databaseUrl.searchParams.delete("sslmode");
 
+const isLocalDatabase =
+  ["localhost", "127.0.0.1", "::1"].includes(
+    databaseUrl.hostname
+  );
+
 export const pool = new Pool({
   connectionString: databaseUrl.toString(),
-  ssl: {
-    rejectUnauthorized: true,
-  },
+  ssl: isLocalDatabase
+    ? false
+    : {
+        rejectUnauthorized: true,
+      },
 });
-
 /*
 =================================================
 POOL ERROR HANDLER

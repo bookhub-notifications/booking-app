@@ -5,8 +5,6 @@ export default function verifyAdminToken(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
 
-    console.log("AUTH HEADER:", authHeader);
-
     if (!authHeader) {
       return res.status(401).json({
         success: false,
@@ -21,13 +19,9 @@ export default function verifyAdminToken(req, res, next) {
       });
     }
 
-    const token = authHeader.split(" ")[1];
-
-    console.log("TOKEN:", token);
+        const token = authHeader.split(" ")[1];
 
     const decoded = jwt.verify(token, JWT_SECRET);
-
-    console.log("DECODED JWT:", decoded);
 
     req.admin = decoded;
 
