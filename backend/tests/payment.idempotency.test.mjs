@@ -505,3 +505,61 @@ test("Non cattura nuovamente un pagamento PROCESSING", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+// TEST 6 - Protezione degli errori HTTP
+test("Non espone errori tecnici del database", async () => {
+  const originalQuery = fakePool.query;
+  const originalFetch = globalThis.fetch;
+
+  let responseStatus = 200;
+  let responseData = null;
+  let fetchCalls = 0;
+
+  fakePool.query = async () => {
+    throw new Error("DATABASE_SECRET_INTERNAL_ERROR");
+  };
+
+  globalThis.fetch = async () => {
+    fetchCalls++;
+    throw new Error("UNEXPECTED_PAYPAL_REQUEST");
+  };
+
+  try {
+    const req = {
+      user: { id: 5 },
+      body: { orderId: "ORDER-TEST-123" },
+    };
+
+    const res = {
+      status(code) {
+        responseStatus = code;
+        return this;
+      },
+      json(data) {
+        responseData = data;
+        return this;
+      },
+    };
+
+    await captureOrder(req, res);
+
+    assert.equal(responseStatus, 500);
+    assert.equal(responseData.success, false);
+
+    assert.equal(
+      responseData.error,
+      "Errore durante la conferma del pagamento"
+    );
+
+    assert.equal(
+      JSON.stringify(responseData).includes(
+        "DATABASE_SECRET_INTERNAL_ERROR"
+      ),
+      false
+    );
+
+    assert.equal(fetchCalls, 0);
+  } finally {
+    fakePool.query = originalQuery;
+    globalThis.fetch = originalFetch;
+  }
+});

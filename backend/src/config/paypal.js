@@ -54,10 +54,7 @@ export async function getPayPalAccessToken() {
   const data = await response.json();
 
   if (!response.ok) {
-    console.error(
-      "PAYPAL TOKEN ERROR:",
-      data
-    );
+    console.error("Errore durante l'autenticazione PayPal");
 
     throw new Error(
       "PAYPAL_AUTH_FAILED"

@@ -259,21 +259,15 @@ VALUES (
 couponCode,
     });
   } catch (error) {
-    console.error(
-      "CREATE PAYPAL ORDER ERROR:",
-      error.details || error
-    );
+  console.error("Errore durante la creazione dell'ordine PayPal");
 
-    return res
-      .status(error.status || 500)
-      .json({
-        success: false,
-        error:
-          "Impossibile creare l'ordine PayPal",
-        details:
-          error.details || undefined,
-      });
-  }
+  return res
+    .status(error.status || 500)
+    .json({
+      success: false,
+      error: "Impossibile creare l'ordine PayPal",
+    });
+}
 }
 
 export async function captureOrder(
@@ -480,11 +474,6 @@ const finalization = await finalizePayment(
 const reservation = finalization.reservation || {
   id: finalization.reservationId,
 };
-
-  console.log(
-  "PRENOTAZIONE CREATA:",
-  reservation
-);
  if (!finalization.alreadyCompleted) {
 try {
   await sendMail({
@@ -536,10 +525,7 @@ console.log("EMAIL PROVIDER INVIATA ✅");
 
 
 } catch (mailError) {
-  console.error(
-    "EMAIL ERROR:",
-    mailError
-  );
+  console.error("Errore durante l'invio delle email di conferma");
 }
 }
     return res.json({
@@ -550,22 +536,31 @@ console.log("EMAIL PROVIDER INVIATA ✅");
       reservation,
     });
   } catch (error) {
-    console.error(
-      "CAPTURE AND RESERVATION ERROR:",
-      error.details || error
-    );
+  console.error("Errore durante la cattura o finalizzazione PayPal");
 
-    return res
-      .status(error.status || 500)
-      .json({
-        success: false,
-        error:
-          error.message ===
-          "PAYPAL_API_ERROR"
-            ? "Impossibile acquisire il pagamento PayPal"
-            : error.message,
-        details:
-          error.details || undefined,
-      });
+  const safeErrors = new Set([
+    "INVALID_PAYMENT_FINALIZATION_DATA",
+    "PAYMENT_NOT_FOUND",
+    "PAYMENT_NOT_PROCESSING",
+    "PAYMENT_FINALIZATION_FAILED",
+    "INVALID_PAYPAL_ORDER_ID",
+    "PAYPAL_ORDER_STATUS_ERROR",
+    "PAYPAL_AUTH_FAILED",
+    "PAYPAL_CREDENTIALS_MISSING",
+  ]);
+
+  const safeMessage =
+    error.message === "PAYPAL_API_ERROR"
+      ? "Impossibile acquisire il pagamento PayPal"
+      : safeErrors.has(error.message)
+        ? error.message
+        : "Errore durante la conferma del pagamento";
+
+  return res
+    .status(error.status || 500)
+    .json({
+      success: false,
+      error: safeMessage,
+    });
   }
 }
