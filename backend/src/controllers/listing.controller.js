@@ -14,10 +14,6 @@ export const createListing = async (
   res
 ) => {
   try {
-    console.log("BODY:", req.body);
-    console.log("FILE:", req.file);
-    console.log("USER:", req.user);
-
     const providerResult =
       await pool.query(
         `
