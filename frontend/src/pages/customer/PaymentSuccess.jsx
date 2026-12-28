@@ -38,8 +38,7 @@ export default function PaymentSuccess() {
 }, 2000);
         }
       } catch (error) {
-        console.error(error);
-
+       console.error("Errore durante la conferma del pagamento");
         setMessage(
           "❌ Errore durante la conferma del pagamento"
         );
