@@ -122,7 +122,3 @@ test(
     );
   }
 );
-
-test.todo(
-  "Verifica il recupero simultaneo completo con PostgreSQL reale"
-);
