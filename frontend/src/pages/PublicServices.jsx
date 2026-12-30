@@ -96,25 +96,31 @@ const [sortBy, setSortBy] =
 
   async function loadServices() {
   try {
-    const res =
-      await getAllServices();
+    const res = await getAllServices();
 
     setServices(res.data || []);
 
-    try {
-      const favoritesRes =
-        await getFavorites();
+    // Carica i preferiti solo se esiste un token
+    const token = localStorage.getItem("token");
 
-      setFavorites(
-        favoritesRes.data.map(
-          (favorite) =>
-            favorite.id
-        )
-      );
-    } catch {
-      // utente non autenticato
+    if (token) {
+      try {
+        const favoritesRes = await getFavorites();
+
+        setFavorites(
+          favoritesRes.data.map(
+            (favorite) => favorite.id
+          )
+        );
+      } catch {
+        // Token non valido o scaduto:
+        // non interrompere il caricamento dei servizi
+        setFavorites([]);
+      }
+    } else {
+      // Visitatore non autenticato
+      setFavorites([]);
     }
-
   } catch (error) {
     console.error(error);
   } finally {
@@ -418,19 +424,18 @@ const filteredServices = services
     transition
   "
 >
-                  {service.image_url ? (
-                    <img
-                      src={service.image_url}
-                      alt={service.title}
-                      className="w-full h-56 object-cover"
-                    />
-                  ) : (
-                    <div className="h-56 bg-gray-200 flex items-center justify-center">
-                      Nessuna immagine
-                    </div>
-                  )}
-
-                  <div className="p-5">
+{service.image_url ? (
+<img
+src={service.image_url}
+ alt={service.title}
+className="w-full h-56 object-cover"
+/>
+ ) : (
+<div className="h-56 bg-gray-200 flex items-center justify-center">
+ Nessuna immagine
+ </div>
+ )}
+ <div className="p-5">
 
   <div className="absolute top-3 right-3 z-10">
 
@@ -451,9 +456,9 @@ const filteredServices = services
     transition
     hover:scale-110
     ${
-      favorites.includes(service.id)
-        ? "bg-red-100 border-2 border-red-500"
-        : "bg-white border-2 border-gray-300"
+   favorites.includes(service.id)
+  ? "bg-red-100 border-2 border-red-500"
+ : "bg-white border-2 border-gray-300"
     }
   `}
 >
