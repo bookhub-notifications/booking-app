@@ -21,7 +21,15 @@ export default function verifyAdminToken(req, res, next) {
 
         const token = authHeader.split(" ")[1];
 
-    const decoded = jwt.verify(token, JWT_SECRET);
+       const decoded = jwt.verify(token, JWT_SECRET);
+
+    // Verifica esplicita dei privilegi amministrativi
+    if (decoded.isAdmin !== true) {
+      return res.status(403).json({
+        success: false,
+        error: "Admin access required",
+      });
+    }
 
     req.admin = decoded;
 
