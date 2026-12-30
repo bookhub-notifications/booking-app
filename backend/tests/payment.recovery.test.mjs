@@ -1,6 +1,25 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
-
+// Impedisce l'utilizzo del database reale durante il test
+mock.module(
+  new URL("../src/config/db.js", import.meta.url).href,
+  {
+    exports: {
+      pool: {
+        connect: async () => {
+          throw new Error(
+            "REAL_DATABASE_ACCESS_BLOCKED_IN_TEST"
+          );
+        },
+        query: async () => {
+          throw new Error(
+            "REAL_DATABASE_ACCESS_BLOCKED_IN_TEST"
+          );
+        },
+      },
+    },
+  }
+);
 let paypalStatusCalls = 0;
 let simulatedPayPalStatus = "COMPLETED";
 mock.module(
