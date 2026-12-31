@@ -1698,8 +1698,8 @@ if (period === "12m") {
 
           ORDER BY
             spent DESC
-        `);
-console.log(result.rows);
+           `);
+
       res.json({
         success: true,
         customers: result.rows,
