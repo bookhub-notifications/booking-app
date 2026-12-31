@@ -23,6 +23,11 @@ if (
 ) {
   throw new Error("REMOTE_DATABASE_FORBIDDEN");
 }
+if (
+  parsedUrl.pathname !== `/${EXPECTED_DATABASE}`
+) {
+  throw new Error("WRONG_TEST_DATABASE");
+}
 
 let paypalStatusCalls = 0;
 
