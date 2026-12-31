@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import { API_BASE_URL } from "../../config/api";
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -13,7 +13,7 @@ export default function ForgotPassword() {
 
     try {
       const response = await fetch(
-  "http://localhost:5000/api/auth/forgot-password",
+  `${API_BASE_URL}/auth/forgot-password`,
         {
           method: "POST",
           headers: {

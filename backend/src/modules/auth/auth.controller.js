@@ -85,45 +85,33 @@ export async function forgotPasswordHandler(
     });
   }
 }
-
-export async function resetPasswordHandler(
-  req,
-  res
-) {
+export async function resetPasswordHandler(req, res) {
   try {
-    const {
-      token,
-      password,
-    } = req.body;
+    const { token, password } = req.body ?? {};
 
-    await resetPassword(
-      token,
-      password
-    );
+    await resetPassword(token, password);
 
-    res.json({
+    return res.status(200).json({
       success: true,
-      message:
-        "Password aggiornata con successo.",
+      message: "Password aggiornata con successo.",
     });
   } catch (err) {
-    console.error(
-      "RESET PASSWORD ERROR:",
-      err
-    );
+    if (err.message === "INVALID_RESET_REQUEST") {
+      return res.status(400).json({
+        error: "Richiesta non valida. La password deve contenere almeno 8 caratteri.",
+      });
+    }
 
-    res.status(500).json({
-      error: "Internal error",
-      details: err.message,
+    if (err.message === "INVALID_RESET_TOKEN") {
+      return res.status(400).json({
+        error: "Link di recupero non valido o scaduto.",
+      });
+    }
+
+    console.error("RESET PASSWORD ERROR");
+
+    return res.status(500).json({
+      error: "Errore interno del server.",
     });
   }
-}
-
-export async function meHandler(
-  req,
-  res
-) {
-  res.json({
-    user: req.user,
-  });
 }

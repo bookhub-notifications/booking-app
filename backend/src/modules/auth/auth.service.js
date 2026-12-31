@@ -13,9 +13,7 @@ import {
   findUserByEmail,
   createUser,
   saveResetToken,
-  findUserByResetToken,
-  updatePassword,
-  clearResetToken,
+  updatePasswordWithResetToken,
 } from "./auth.repository.js";
 
 const SALT_ROUNDS = 12;
@@ -150,31 +148,29 @@ export async function resetPassword(
   token,
   newPassword
 ) {
-  const user =
-    await findUserByResetToken(
-      token
-    );
-
-  if (!user) {
-    throw new Error(
-      "INVALID_RESET_TOKEN"
-    );
+  if (
+    typeof token !== "string" ||
+    !token.trim() ||
+    typeof newPassword !== "string" ||
+    newPassword.length < 8
+  ) {
+    throw new Error("INVALID_RESET_REQUEST");
   }
 
-  const passwordHash =
-    await bcrypt.hash(
-      newPassword,
-      SALT_ROUNDS
+  const passwordHash = await bcrypt.hash(
+    newPassword,
+    SALT_ROUNDS
+  );
+
+  const updatedUser =
+    await updatePasswordWithResetToken(
+      token,
+      passwordHash
     );
 
-  await updatePassword(
-    user.id,
-    passwordHash
-  );
-
-  await clearResetToken(
-    user.id
-  );
+  if (!updatedUser) {
+    throw new Error("INVALID_RESET_TOKEN");
+  }
 
   return {
     success: true,

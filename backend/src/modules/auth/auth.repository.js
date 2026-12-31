@@ -114,3 +114,23 @@ export async function clearResetToken(
     [userId]
   );
 }
+export async function updatePasswordWithResetToken(
+  token,
+  passwordHash
+) {
+  const { rows } = await pool.query(
+    `
+    UPDATE users
+    SET
+      password = $1,
+      reset_token = NULL,
+      reset_token_expires = NULL
+    WHERE reset_token = $2
+      AND reset_token_expires > NOW()
+    RETURNING id
+    `,
+    [passwordHash, token]
+  );
+
+  return rows[0] || null;
+}
