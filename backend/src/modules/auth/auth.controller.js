@@ -115,3 +115,8 @@ export async function resetPasswordHandler(req, res) {
     });
   }
 }
+export async function meHandler(req, res) {
+  return res.json({
+    user: req.user,
+  });
+}
