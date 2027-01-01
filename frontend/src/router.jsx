@@ -13,6 +13,8 @@ import ProvidersPending from "./pages/admin/ProvidersPending";
 import ServicesPending from "./pages/admin/ServicesPending";
 import AdminReservations from "./pages/admin/AdminReservations";
 import AdminLogin from "./pages/admin/AdminLogin";
+import AdminForgotPassword from "./pages/admin/AdminForgotPassword";
+import AdminResetPassword from "./pages/admin/AdminResetPassword";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminReviews from "./pages/admin/AdminReviews";
 import AdminCoupons from "./pages/admin/AdminCoupons";
@@ -159,8 +161,17 @@ export default function App() {
   path="/admin/login"
   element={<AdminLogin />}
 />
-        {/* ADMIN */}
-        <Route
+   <Route
+  path="/admin/forgot-password"
+  element={<AdminForgotPassword />}
+/>
+
+<Route
+  path="/admin/reset-password"
+  element={<AdminResetPassword />}
+  />
+  {/* ADMIN */}
+    <Route
   path="/admin"
   element={
     <ProtectedRoute role="admin">

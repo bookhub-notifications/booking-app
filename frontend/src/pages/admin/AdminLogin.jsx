@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API_BASE_URL } from "../../config/api";
 
@@ -92,7 +92,13 @@ export default function AdminLogin() {
         >
           Admin Login
         </button>
-      </form>
-    </div>
-  );
+      <Link
+  to="/admin/forgot-password"
+  className="block mt-4 text-center text-blue-600 hover:underline"
+>
+  Password dimenticata?
+</Link>
+</form>
+</div>
+);
 }

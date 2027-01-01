@@ -5,6 +5,13 @@ import bcrypt from "bcrypt";
 import verifyAdminToken from "../middleware/verifyAdminToken.js";
 import { JWT_SECRET } from "../config/env.js";
 import { sendMail } from "../config/email.js";
+import {
+  requestAdminPasswordReset,
+  resetAdminPassword,
+} from "../modules/auth/admin-password.service.js";
+import {
+  adminPasswordResetLimiter,
+} from "../middleware/adminPasswordResetLimiter.js";
 const router = express.Router();
 
 /*
@@ -91,7 +98,71 @@ const passwordMatch = await bcrypt.compare(
     });
   }
 });
+/*
+=================================================
+ADMIN PASSWORD RESET
+=================================================
+*/
 
+router.post("/auth/forgot-password", adminPasswordResetLimiter, async (req, res) => {
+  try {
+    await requestAdminPasswordReset(req.body?.email);
+
+    return res.json({
+      success: true,
+      message: "Se l'account esiste, riceverai un link di recupero.",
+    });
+  } catch (error) {
+    if (error.message === "INVALID_RESET_REQUEST") {
+      return res.status(400).json({
+        success: false,
+        error: "Richiesta non valida",
+      });
+    }
+
+    console.error("Admin password reset request failed");
+
+    return res.status(500).json({
+      success: false,
+      error: "Impossibile elaborare la richiesta",
+    });
+  }
+});
+
+router.post("/auth/reset-password", adminPasswordResetLimiter, async (req, res) => {
+  try {
+    await resetAdminPassword(
+      req.body?.token,
+      req.body?.newPassword
+    );
+
+    return res.json({
+      success: true,
+      message: "Password aggiornata con successo",
+    });
+  } catch (error) {
+    if (error.message === "INVALID_RESET_REQUEST") {
+      return res.status(400).json({
+        success: false,
+        error: "Richiesta non valida",
+      });
+    }
+
+    if (error.message === "INVALID_RESET_TOKEN") {
+      return res.status(400).json({
+        success: false,
+        error: "Link di recupero non valido o scaduto",
+      });
+    }
+
+    console.error("Admin password update failed");
+
+    return res.status(500).json({
+      success: false,
+      error: "Impossibile aggiornare la password",
+    });
+  }
+});
 router.use(verifyAdminToken);
 
 /*
