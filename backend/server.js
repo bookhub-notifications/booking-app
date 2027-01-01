@@ -22,6 +22,25 @@ import favoriteRoutes from "./src/routes/favorite.routes.js";
 import messageRoutes from "./src/routes/message.routes.js";
 
 const app = express();
+
+// Configurazione esplicita dei proxy attendibili.
+// Per impostazione predefinita non viene considerato attendibile alcun proxy.
+const trustProxy = process.env.TRUST_PROXY;
+
+if (trustProxy !== undefined) {
+  const proxyCount = Number(trustProxy);
+
+  if (
+    !/^(0|[1-9]\d*)$/.test(trustProxy) ||
+    !Number.isSafeInteger(proxyCount) ||
+    proxyCount > 5
+  ) {
+    throw new Error("Invalid TRUST_PROXY configuration");
+  }
+
+  app.set("trust proxy", proxyCount);
+}
+
 const server = createServer(app);
 
 const io = new Server(server, {
