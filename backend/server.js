@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { timingSafeEqual } from "node:crypto";
 import express from "express";
 import cors from "cors";
 import { createServer } from "http";
@@ -132,7 +133,34 @@ app.use(
 );
 
 app.use(express.json());
+// Diagnostica temporanea del proxy.
+// Disattivata per impostazione predefinita.
+if (
+  process.env.PROXY_DIAGNOSTICS_ENABLED === "true" &&
+  process.env.PROXY_DIAGNOSTICS_KEY?.length >= 32
+) {
+  app.get("/api/internal/proxy-check", (req, res) => {
+    const providedKey = req.get("X-Diagnostics-Key") || "";
+const expectedKey = process.env.PROXY_DIAGNOSTICS_KEY;
 
+const providedBuffer = Buffer.from(providedKey);
+const expectedBuffer = Buffer.from(expectedKey);
+
+if (
+  providedBuffer.length !== expectedBuffer.length ||
+  !timingSafeEqual(providedBuffer, expectedBuffer)
+) {
+  return res.sendStatus(404);
+}
+    res.set("Cache-Control", "no-store");
+
+    return res.json({
+      ip: req.ip,
+      ips: req.ips,
+      trustProxy: app.get("trust proxy"),
+    });
+  });
+}
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/provider", providerRoutes);
