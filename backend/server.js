@@ -158,6 +158,8 @@ if (
       ip: req.ip,
       ips: req.ips,
       trustProxy: app.get("trust proxy"),
+      remoteAddress: req.socket.remoteAddress,
+      forwardedFor: req.get("X-Forwarded-For") || null,
     });
   });
 }
